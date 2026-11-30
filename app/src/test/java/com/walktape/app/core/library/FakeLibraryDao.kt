@@ -10,6 +10,7 @@ import com.walktape.app.core.db.LibraryStateEntity
 import com.walktape.app.core.db.SongEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 /** Pure in-memory LibraryDao for JVM tests: no Android framework involved. */
@@ -45,6 +46,14 @@ class FakeLibraryDao : LibraryDao {
         MutableStateFlow(songs.values.filter { it.profileId == profileId && it.albumId == albumId })
     override fun observeArtistAlbums(profileId: Long, artistId: String): Flow<List<AlbumEntity>> =
         MutableStateFlow(albums.values.filter { it.profileId == profileId && it.artistId == artistId })
+    override suspend fun artistAlbumSongs(profileId: Long, artistId: String): List<SongEntity> =
+        albums.values.filter { it.profileId == profileId && it.artistId == artistId }
+            .sortedWith(compareBy({ it.year == null }, { it.year }, { it.name.lowercase() }))
+            .flatMap { album ->
+                songsInAlbums(profileId, listOf(album.id)).sortedWith(compareBy({ it.discNumber }, { it.track }))
+            }
+    override fun observeArtistHasSongs(profileId: Long, artistId: String): Flow<Boolean> =
+        flow { emit(artistAlbumSongs(profileId, artistId).isNotEmpty()) }
     override suspend fun songsInAlbums(profileId: Long, albumIds: List<String>): List<SongEntity> =
         songs.values.filter { it.profileId == profileId && it.albumId in albumIds }
     override suspend fun songsByIds(profileId: Long, ids: List<String>): List<SongEntity> =

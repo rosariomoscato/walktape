@@ -3,6 +3,7 @@ package com.walktape.app.ui.screens.library
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,10 +46,20 @@ import androidx.paging.compose.itemKey
 import com.walktape.app.Graph
 import com.walktape.app.R
 import com.walktape.app.core.db.SongEntity
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.random.Random
 
-class DetailViewModel(profileId: Long, key: String) : ViewModel() {
+internal fun <T> artistPlaybackOrder(
+    songs: List<T>,
+    randomOrder: Boolean,
+    random: Random = Random.Default,
+): List<T> = if (randomOrder) songs.shuffled(random) else songs
+
+class DetailViewModel(private val profileId: Long, private val key: String) : ViewModel() {
     private val dao = Graph.database.libraryDao()
 
     val albumDetail = dao.observeAlbum(profileId, key)
@@ -58,9 +70,33 @@ class DetailViewModel(profileId: Long, key: String) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val artistDetail = dao.observeArtist(profileId, key)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val artistHasSongs = dao.observeArtistHasSongs(profileId, key)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    private val _playBusy = MutableStateFlow(false)
+    val playBusy = _playBusy.asStateFlow()
+    private val _playUnavailable = MutableStateFlow(false)
+    val playUnavailable = _playUnavailable.asStateFlow()
     val genreSongs = Pager(PagingConfig(pageSize = 80, enablePlaceholders = false)) {
         dao.genreSongsPaging(profileId, key)
     }.flow.cachedIn(viewModelScope)
+
+    fun playArtist(shuffle: Boolean) {
+        val artist = artistDetail.value ?: return
+        if (_playBusy.value) return
+        _playBusy.value = true
+        viewModelScope.launch {
+            try {
+                val songs = dao.artistAlbumSongs(profileId, key)
+                if (Graph.database.profileDao().active()?.id != profileId) return@launch
+                _playUnavailable.value = songs.isEmpty()
+                if (songs.isNotEmpty()) {
+                    Graph.playback.playQueue(artistPlaybackOrder(songs, shuffle), 0, queueOrigin = artist.name)
+                }
+            } finally {
+                _playBusy.value = false
+            }
+        }
+    }
 
     companion object {
         fun factory(profileId: Long, key: String) = object : ViewModelProvider.Factory {
@@ -227,6 +263,9 @@ fun ArtistDetailScreen(
     )
     val albums by model.artistAlbums.collectAsStateWithLifecycle()
     val artist by model.artistDetail.collectAsStateWithLifecycle()
+    val hasSongs by model.artistHasSongs.collectAsStateWithLifecycle()
+    val playBusy by model.playBusy.collectAsStateWithLifecycle()
+    val playUnavailable by model.playUnavailable.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -255,6 +294,28 @@ fun ArtistDetailScreen(
             }
         )
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            val artistName = artist?.name
+            if (artistName != null && (albums.isNotEmpty() || hasSongs || playUnavailable)) {
+                item {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text(artistName, style = MaterialTheme.typography.titleLarge)
+                        if (hasSongs) {
+                            FlowRow(
+                                modifier = Modifier.padding(top = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                FilledTonalButton(onClick = { model.playArtist(shuffle = false) }, enabled = !playBusy) {
+                                    Text(stringResource(R.string.artist_play))
+                                }
+                                TextButton(onClick = { model.playArtist(shuffle = true) }, enabled = !playBusy) {
+                                    Text(stringResource(R.string.artist_play_shuffle))
+                                }
+                            }
+                        }
+                        if (playUnavailable) Text(stringResource(R.string.selection_queue_unavailable))
+                    }
+                }
+            }
             items(albums, key = { it.id }) { album -> AlbumRow(album) { onOpenAlbum(album.id) } }
         }
     }

@@ -2496,3 +2496,33 @@ Task: UX01-T06
   200%, screenshot IT/EN e retry su server restano da verificare manualmente.
 - **Prossimo passo** — Revisione della PR e collaudo del foglio con fixture. Il merge
   spetta al proprietario.
+
+## 2026-11-30 — Riproduzione dalla pagina artista
+
+Task: UX01-T05
+
+**Attività**
+
+- Il probe `tools/Reproduce-UX01-T05.cjs` ha riprodotto l’assenza dei due comandi nel dettaglio artista.
+- Aggiunti “Riproduci artista” e “Riproduci a caso” in italiano e inglese per gli artisti con brani indicizzati. Entrambi avviano la coda dalla prima posizione e usano il nome dell’artista per l’etichetta della cassetta.
+
+**File/decisioni**
+
+- `DetailScreens.kt` gestisce intestazione, disponibilità e permutazione della coda. `artist.xml` contiene le nuove etichette in `values/` e `values-en/`.
+- `LibraryDao.artistAlbumSongs` è una query di sola lettura dedicata ai brani degli album mostrati nel dettaglio. Il nome `artistSongs` è già usato dalla query di Android Auto, che include le partecipazioni. Aggiunta un’osservazione della presenza di brani per mostrare i pulsanti.
+- Aggiunti `ArtistAlbumSongsTest` e `ArtistPlaybackOrderTest`, con gli adattamenti al DAO finto JVM. Il diff di `app/schemas/` è vuoto.
+
+**Verifiche**
+
+- Probe statico fallito prima della correzione per entrambi i comandi assenti e passato dopo. Query SQL verificate anche su SQLite in memoria per ordine, anni mancanti e isolamento per profilo.
+- `:app:testDebugUnitTest` riuscito con 197 test passati, inclusi i due nuovi casi, e 2 test con server reale saltati. `:app:lintDebug` riuscito con 0 errori e 53 avvisi.
+- `:app:assembleDebug` e `:app:assembleDebugAndroidTest` riusciti. I quattro task Gradle sono terminati con `BUILD SUCCESSFUL` in 35m 46s. `git diff --check` passato.
+- Test Room compilato e non eseguito. Nessun emulatore attivo rilevato. Restano da verificare il tocco e la coda con dati di prova, le catture IT/EN, il layout a 360dp con font al 200% e TalkBack.
+
+**Stato**
+
+- Correzione implementata e verifiche locali completate per la revisione della PR.
+
+**Prossimo passo**
+
+- Revisione indipendente della PR verso `main`. Il merge spetta al proprietario.
