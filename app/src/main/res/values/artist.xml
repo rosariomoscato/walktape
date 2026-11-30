@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artist_play">Riproduci artista</string>
+    <string name="artist_play_shuffle">Riproduci a caso</string>
+</resources>

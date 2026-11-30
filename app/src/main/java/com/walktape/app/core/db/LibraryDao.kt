@@ -107,6 +107,12 @@ interface LibraryDao {
     @Query("SELECT * FROM album WHERE profileId = :profileId AND artistId = :artistId ORDER BY year IS NULL, year, name COLLATE NOCASE")
     fun observeArtistAlbums(profileId: Long, artistId: String): Flow<List<AlbumEntity>>
 
+    @Query("SELECT s.* FROM song s JOIN album a ON a.profileId=s.profileId AND a.id=s.albumId WHERE s.profileId=:profileId AND a.artistId=:artistId ORDER BY a.year IS NULL, a.year, a.name COLLATE NOCASE, s.discNumber, s.track")
+    suspend fun artistAlbumSongs(profileId: Long, artistId: String): List<SongEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM song s JOIN album a ON a.profileId=s.profileId AND a.id=s.albumId WHERE s.profileId=:profileId AND a.artistId=:artistId)")
+    fun observeArtistHasSongs(profileId: Long, artistId: String): Flow<Boolean>
+
     @Query("SELECT * FROM song WHERE profileId = :profileId AND albumId IN (:albumIds) ORDER BY albumId, discNumber, track")
     suspend fun songsInAlbums(profileId: Long, albumIds: List<String>): List<SongEntity>
 
