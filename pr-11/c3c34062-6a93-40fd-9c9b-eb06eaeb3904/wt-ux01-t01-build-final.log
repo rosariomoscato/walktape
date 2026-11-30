@@ -1,0 +1,183 @@
+Starting a Gradle Daemon, 2 busy Daemons could not be reused, use --status for details
+Reusing configuration cache.
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:kspDebugKotlin
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:generateDebugAndroidTestRFile
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:extractProguardFiles
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/core/net/OpenSubsonicClient.kt:262:37 Condition is always 'false'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/core/net/OpenSubsonicClient.kt:379:33 Condition is always 'false'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/core/updates/GitHubReleases.kt:77:36 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/playback/AudioOutputMonitor.kt:30:18 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/playback/LocalFirstDataSource.kt:35:13 Condition is always 'true'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/playback/dsp/TapeProcessor.kt:98:52 Redundant call of conversion method.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/playback/dsp/TapeProcessor.kt:99:52 Redundant call of conversion method.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/sync/OfflineOps.kt:294:36 Cast is redundant.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/ui/screens/diagnostics/DiagnosticsScreen.kt:60:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/ui/screens/library/LibraryScreen.kt:137:17 'fun ScrollableTabRow(selectedTabIndex: Int, modifier: Modifier = ..., containerColor: Color = ..., contentColor: Color = ..., edgePadding: Dp = ..., indicator: ComposableFunction1<List<TabPosition>, Unit> = ..., divider: ComposableFunction0<Unit> = ..., tabs: ComposableFunction0<Unit>): Unit' is deprecated. Replaced with PrimaryScrollableTabRow and SecondaryScrollableTabRow tab variants.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/ui/screens/library/LibraryViewModel.kt:319:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/ui/screens/player/PlayerScreen.kt:417:37 'val Icons.Filled.VolumeDown: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeDown.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/main/java/com/walktape/app/ui/screens/player/PlayerScreen.kt:425:37 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/PlayerSkinUiTest.kt:68:63 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/PlayerSkinUiTest.kt:123:50 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/PlayerUiTest.kt:101:89 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/QueueRestoreTest.kt:115:32 'fun getRunningServices(p0: Int): (Mutable)List<ActivityManager.RunningServiceInfo!>!' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/QueueRestoreTest.kt:117:102 'fun getRunningServices(p0: Int): (Mutable)List<ActivityManager.RunningServiceInfo!>!' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave09AudioEngineTest.kt:156:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CrossfadeCoordinator'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave09AudioEngineTest.kt:160:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CrossfadeCoordinator'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave09Engine.kt:217:22 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:76:35 Unnecessary safe call on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:309:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MediaController'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:421:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:422:74 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:424:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:425:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:427:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:430:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:437:85 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:440:76 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:446:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10AutoBrowseTest.kt:455:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/androidTest/java/com/walktape/app/playback/Wave10LegacyBrowserTest.kt:51:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<MediaBrowser.MediaItem>'.
+
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:dexBuilderDebugAndroidTest
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/library/FakeLibraryDao.kt:24:40 The corresponding parameter in the supertype 'LibraryDao' is named 'artists'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/library/FakeLibraryDao.kt:25:39 The corresponding parameter in the supertype 'LibraryDao' is named 'albums'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/library/FakeLibraryDao.kt:26:38 The corresponding parameter in the supertype 'LibraryDao' is named 'songs'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/library/FakeLibraryDao.kt:27:39 The corresponding parameter in the supertype 'LibraryDao' is named 'genres'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/net/OpenSubsonicClientTest.kt:26:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/net/OpenSubsonicClientTest.kt:42:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/net/OpenSubsonicClientTest.kt:43:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/net/OpenSubsonicClientTest.kt:138:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/core/net/OpenSubsonicClientTest.kt:169:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpUrl'.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:18:13 'constructor(p0: String, p1: String?, p2: String): TextInformationFrame' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:19:13 'constructor(p0: String, p1: String?, p2: String): TextInformationFrame' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:20:13 'constructor(p0: String, p1: String?, p2: String): TextInformationFrame' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:21:13 'constructor(p0: String, p1: String?, p2: String): TextInformationFrame' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:45:28 'constructor(p0: String, p1: String?, p2: String): TextInformationFrame' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:94:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:116:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:135:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:146:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:188:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:198:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:211:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:222:56 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/playback/dsp/DspProcessorsTest.kt:239:19 'fun flush(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/sync/Fakes.kt:152:40 The corresponding parameter in the supertype 'DownloadDao' is named 'origins'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/sync/Fakes.kt:191:41 The corresponding parameter in the supertype 'DownloadDao' is named 'settings'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/sync/Fakes.kt:235:40 The corresponding parameter in the supertype 'BrowseDao' is named 'entries'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/src/test/java/com/walktape/app/sync/Fakes.kt:243:68 The corresponding parameter in the supertype 'BrowseDao' is named 'entries'. This may cause problems when calling this function with named arguments.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:testDebugUnitTest
+
+
+> Task :app:lintAnalyzeDebug
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/app/build/reports/lint-results-debug.sarif
+
+> Task :app:lintDebug
+
+[Incubating] Problems report is available at: file:///C:/Users/rosar/.codeden/wt/walktape/c3c34062/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 33m 34s
+84 actionable tasks: 81 executed, 3 up-to-date
+Configuration cache entry reused.

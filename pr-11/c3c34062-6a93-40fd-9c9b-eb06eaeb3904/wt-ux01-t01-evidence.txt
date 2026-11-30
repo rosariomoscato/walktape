@@ -1,0 +1,48 @@
+# UX01-T01 — build gate (PowerShell 5.1, JAVA_HOME = Android Studio JBR, ANDROID_HOME set, no local.properties)
+
+## Run 2 (final tree, gate repeated after rebase onto e6e831d / PR #10)
+$ git rev-parse --short HEAD            # tree under test
+84e78ea
+$ .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug '-Dkotlin.compiler.execution.strategy=in-process' '-Pkotlin.compiler.execution.strategy=in-process' --max-workers=2 --console=plain
+> Task :app:compileDebugKotlin
+> Task :app:packageDebug
+> Task :app:assembleDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:packageDebugAndroidTest
+> Task :app:assembleDebugAndroidTest
+> Task :app:testDebugUnitTest
+> Task :app:lintReportDebug
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 9m 46s
+84 actionable tasks: 23 executed, 61 up-to-date
+Configuration cache entry reused.
+
+JVM unit tests (app/build/test-results/testDebugUnitTest/*.xml, written 17:34):
+  suites=40 tests=205 passed=203 failures=0 errors=0 skipped=2
+  skipped: com.walktape.app.core.net.RealServerTest.real Navidrome authentication extensions and incorrect password
+  skipped: com.walktape.app.core.net.RealWave07ApiTest.dedicated server account playlist CRUD duplicates order favorites and lyrics
+
+Lint (app/build/reports/lint-results-debug.xml, written 17:41):
+  Warning: 53
+  issues in files touched by this branch: 0
+
+Artifacts (string search in classes*.dex):
+  app/build/outputs/apk/debug/app-debug.apk                28719068 bytes  library-search-song- PRESENT, playNowResult PRESENT
+  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk 1366811 bytes  tabsDetailsSearchAndSelectionRemainUsable PRESENT, library-search-song- PRESENT
+
+$ git diff --check origin/main...HEAD
+(no output, exit 0)
+
+## Run 1 (full build on 9c53e70 + fix, before main advanced)
+$ .\gradlew.bat <same four tasks and flags>
+> Task :app:assembleDebug
+> Task :app:assembleDebugAndroidTest
+> Task :app:testDebugUnitTest
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 33m 34s
+84 actionable tasks: 81 executed, 3 up-to-date
+JVM: suites=39 tests=201 passed=199 failures=0 errors=0 skipped=2 (same two opt-in Navidrome tests)
+Lint: 0 errors, 53 warnings, none in touched files
+
+## Not executed
+adb devices: (empty) - no emulator; instrumented tests (LibraryNavigationTest, QueueSelectionTest) compiled only.
