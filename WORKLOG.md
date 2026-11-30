@@ -2471,3 +2471,28 @@ rispetto al tag. Riscontro «Funziona bene» registrato come generale positivo;
 B04-T05 puntuale e residui hardware/Auto precedenti restano aperti. Nuova azione utente:
 aggiornamento in-place da Impostazioni→Aggiornamenti app oppure APKpubblico manuale,
 senza disinstallare. Ulteriori modifiche/pubblicazioni soltanto su nuova richiesta.
+
+## 2026-11-30 — Riascolto dalla cronologia
+
+Task: UX01-T06
+
+- **Attività** — Riprodotta sul sorgente l'assenza del comando di riproduzione. Il tocco
+  sulla riga e il pulsante «Riproduci ora» avviano il brano senza chiudere il foglio.
+  I brani assenti dalla libreria restano in sola lettura. Gli stati e «Riprova invio»
+  continuano a usare i controlli e le risorse esistenti.
+- **File e decisioni** — `ListeningHistorySheet.kt` recupera in blocco gli ID distinti
+  dei 30 eventi del profilo e ripete la query se cambia l'insieme degli ID. `HistoryRow.kt`
+  associa i brani conservando gli eventi nell'ordine ricevuto. `HistoryRowTest.kt` copre
+  ordine, associazione, ascolti ripetuti, brani mancanti e lista vuota. La sonda di
+  regressione è in `tools/Probe-UX01-T06.ps1`.
+- **Verifiche** — Sonda sul sorgente: errore atteso (exit 1) su `ded7bdd`, pass (exit 0)
+  con la correzione. Esecuzione congiunta di `:app:testDebugUnitTest`, `:app:lintDebug`
+  e `:app:assembleDebug`: `BUILD SUCCESSFUL` in 45 min 58 s. JVM: 197 passati, inclusi
+  i due nuovi test, 0 falliti e 2 test Navidrome opt-in saltati. Lint: 0 errori e
+  53 avvisi. APK debug generato.
+- **Stato** — Correzione pronta per la revisione. L'UI del foglio popolato richiede
+  un collaudo manuale. Nessun test strumentato del foglio popolato preesistente e
+  nessun emulatore già acceso. Riproduzione audio, TalkBack, layout a 360 dp e font al
+  200%, screenshot IT/EN e retry su server restano da verificare manualmente.
+- **Prossimo passo** — Revisione della PR e collaudo del foglio con fixture. Il merge
+  spetta al proprietario.
