@@ -1,6 +1,7 @@
 package com.walktape.app.ui.screens.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -438,16 +439,35 @@ private fun SongItems(items: LazyPagingItems<Any>, viewModel: LibraryViewModel) 
     }
 }
 
+/** Tap and long-press actions of a [SongRow]; both null when the row is not interactive. */
+internal data class SongRowGestures(val tap: (() -> Unit)? = null, val longPress: (() -> Unit)? = null)
+
+/**
+ * A tap plays the song when the caller passes `onClick`, otherwise it selects like the
+ * "Brani" tab; a long press only ever selects.
+ */
+internal fun songRowGestures(onClick: (() -> Unit)?, onSelect: (() -> Unit)?): SongRowGestures =
+    SongRowGestures(tap = onClick ?: onSelect, longPress = onSelect)
+
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun SongRow(song: SongEntity, selected: Boolean = false, selectionMode: Boolean = false,
-            onSelect: (() -> Unit)? = null, onToggleFavorite: (() -> Unit)? = null) {
+            onSelect: (() -> Unit)? = null, onToggleFavorite: (() -> Unit)? = null,
+            onClick: (() -> Unit)? = null) {
     val favoriteLabel = stringResource(
         if (song.starred == null) R.string.favorite_add else R.string.favorite_remove)
+    val gestures = songRowGestures(onClick, onSelect)
     Row(
         Modifier.fillMaxWidth()
             .testTag("library-song-${song.id}")
-            .then(if (onSelect != null) Modifier.combinedClickable(onClick = onSelect, onLongClick = onSelect) else Modifier)
+            .then(
+                when {
+                    gestures.tap != null && gestures.longPress != null ->
+                        Modifier.combinedClickable(onClick = gestures.tap, onLongClick = gestures.longPress)
+                    gestures.tap != null -> Modifier.clickable(onClick = gestures.tap)
+                    else -> Modifier
+                }
+            )
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {

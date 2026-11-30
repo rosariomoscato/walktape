@@ -2526,3 +2526,35 @@ Task: UX01-T05
 **Prossimo passo**
 
 - Revisione indipendente della PR verso `main`. Il merge spetta al proprietario.
+
+## 2026-11-30 — I brani di un genere si riproducono al tocco
+
+Task: UX01-T02
+
+- **Attività** — Nella pagina di un genere le righe rispondevano solo con il cuore.
+  `SongRow` riceve un `onClick` separato da `onSelect`: con `onClick` il tocco riproduce e la
+  pressione prolungata seleziona; con il solo `onSelect` resta identico a prima (tab
+  «Brani»); senza entrambi la riga non è cliccabile. `GenreDetailScreen` passa
+  `Graph.playback.playNow(listOf(song))`, la semantica esistente di «Riproduci ora»; il cuore
+  resta un `IconButton` indipendente. Nessuna stringa nuova; `PlaybackConnection`, servizio
+  di riproduzione ed entità Room invariati.
+- **File/decisioni** — `LibraryScreen.kt` (solo `SongRow` più `songRowGestures`, che sceglie
+  tocco e pressione prolungata), `DetailScreens.kt` (solo `GenreDetailScreen`),
+  `SongRowGesturesTest.kt` (JVM, quattro combinazioni), `LibraryNavigationTest.kt` (nuovo
+  `tappingASongInAGenrePagePlaysIt`), `tools/Probe-UX01-T02.ps1`. La pagina del genere è una
+  destinazione separata e `testTagsAsResourceId` vale solo in `LibraryScreen`: lì
+  `library-song-<id>` non arriva a UiAutomation, quindi il test legge la riga dal titolo.
+- **Verifiche** — Sonda statica: `exit 1` sui sorgenti di `9c53e70`, `exit 0` con la
+  correzione. Esecuzione congiunta di `:app:testDebugUnitTest`, `:app:lintDebug`,
+  `:app:assembleDebug` e `:app:assembleDebugAndroidTest` (JBR, Kotlin in-process,
+  `--max-workers=2`): `BUILD SUCCESSFUL` in 23 min 14 s. JVM: 205 passati, inclusi i quattro
+  nuovi, 0 falliti, 2 test Navidrome opt-in saltati. Lint: 0 errori e 53 avvisi, nessuno nei
+  file toccati. APK debug e di test generati; il nuovo test instrumentato è presente nell'APK
+  di test. `git diff --check` passato.
+- **Stato** — Correzione pronta per la revisione. Il test instrumentato è compilato e non
+  eseguito: nessun emulatore acceso. Verifica brano corrente e richiesta di riproduzione con
+  coda svuotata, non la resa audio. `QueueSelectionTest` è invariato e non eseguito. Restano
+  da verificare con emulatore o telefono il tocco sulla riga, il cuore senza riproduzione,
+  TalkBack, il layout a 360 dp con font al 200% e le catture IT/EN.
+- **Prossimo passo** — Revisione della PR verso `main`; UX01-T03 dipende dal parametro
+  `onClick` introdotto qui. Il merge spetta al proprietario.
