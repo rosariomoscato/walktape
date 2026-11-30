@@ -189,6 +189,10 @@ fun LibraryScreen(
                 if (tab != LibraryTab.HOME && items.itemCount == 0 && items.loadState.refresh is LoadState.NotLoading) {
                     Text(stringResource(R.string.library_no_results), modifier = Modifier.padding(16.dp))
                 }
+                // UX01-T01: a song tapped in "Tutti" can be gone from the index between the search
+                // and the tap; the shared queue error is shown here because this tab has no selection panel.
+                if (tab == LibraryTab.SEARCH && queueError) Text(stringResource(R.string.selection_queue_unavailable),
+                    color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
                 key(profile?.id, tab, query, sorts[tab], filter) {
                     when (tab) {
                         LibraryTab.HOME -> HomeSections(viewModel, onOpenAlbum, onOpenArtist, onOpenPlaylist)
@@ -197,7 +201,8 @@ fun LibraryScreen(
                         LibraryTab.SONGS -> SongItems(items, viewModel)
                         LibraryTab.GENRES -> GenreItems(items, profile!!.id, onOpenGenre)
                         LibraryTab.PLAYLISTS -> PlaylistItems(items, profile!!.id, viewModel, onOpenPlaylist)
-                        LibraryTab.SEARCH -> SearchItems(items, profile!!.id, onOpenAlbum, onOpenArtist, onOpenGenre, onOpenPlaylist)
+                        LibraryTab.SEARCH -> SearchItems(items, profile!!.id, onOpenAlbum, onOpenArtist, onOpenGenre, onOpenPlaylist,
+                            viewModel::playNowResult)
                     }
                 }
             }

@@ -2,9 +2,13 @@ package com.walktape.app.ui.screens.library
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
@@ -96,7 +100,7 @@ fun PlaylistRow(playlist: PlaylistEntity, onOpen: () -> Unit) {
 
 @Composable
 fun SearchItems(items: LazyPagingItems<Any>, profileId: Long, onAlbum: (String) -> Unit, onArtist: (String) -> Unit,
-                onGenre: (String) -> Unit, onPlaylist: (String) -> Unit) {
+                onGenre: (String) -> Unit, onPlaylist: (String) -> Unit, onSong: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
         items(count = items.itemCount, key = items.itemKey(::libraryItemKey)) { index ->
             (items[index] as? BrowseResult)?.takeIf { it.profileId == profileId }?.let { result ->
@@ -113,7 +117,16 @@ fun SearchItems(items: LazyPagingItems<Any>, profileId: Long, onAlbum: (String) 
                         Text(listOfNotNull(stringResource(label), result.subtitle).joinToString(" • "), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (result.kind == "SONG") contents() else TextButton(onClick = {
+                // UX01-T01: a song result plays now on tap, with the same "Riproduci ora" semantics
+                // as the selection; the trailing icon is only a visual hint, so TalkBack keeps
+                // announcing the row as one button with title, type and artist.
+                if (result.kind == "SONG") TextButton(onClick = { onSong(result.id) },
+                    modifier = Modifier.fillMaxWidth().testTag("library-search-song-${result.id}")) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { contents() }
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    }
+                } else TextButton(onClick = {
                     when (result.kind) {
                         "ALBUM" -> onAlbum(result.id)
                         "ARTIST" -> onArtist(result.id)

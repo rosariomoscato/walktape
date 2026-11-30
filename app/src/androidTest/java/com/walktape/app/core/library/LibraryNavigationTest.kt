@@ -122,6 +122,29 @@ class LibraryNavigationTest {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"adele")
         }))
         awaitText("Adele")
+        // UX01-T01: a song row in "Tutti" plays on tap. The keyboard, when shown, hides the rows
+        // below the first results, so it is closed only if actually displayed (as above).
+        dismissImeIfShown()
+        val songTag = awaitNode {
+            it.viewIdResourceName?.contains("library-search-song-") == true && it.isVisibleToUser
+        }.viewIdResourceName!!
+        val tapped = dao.songsByIds(profile.id, listOf(songTag.substringAfter("library-search-song-"))).single()
+        val songRow = awaitNode { it.viewIdResourceName == songTag }
+        // TalkBack reads one button: its text nodes are the title and the "type • artist" line.
+        assertTrue(find(songRow) { it.text?.toString() == tapped.title } != null)
+        assertTrue(find(songRow) { it.text?.toString() == listOfNotNull("Brani", tapped.artist).joinToString(" • ") } != null)
+        performOnClickable(songRow, AccessibilityNodeInfo.ACTION_CLICK)
+        val playing = kotlinx.coroutines.withTimeoutOrNull(30_000) {
+            Graph.playback.state.first { state ->
+                state.queue.any { it.isCurrent && it.mediaId == tapped.id } && state.isPlaying
+            }
+        }
+        assertTrue("The song tapped in 'Tutti' must become the current item and play", playing != null)
+        println("wave04-ui: search song plays on tap")
+        withContext(Dispatchers.Main) { Graph.playback.controller.value?.let { if (it.playWhenReady) it.pause() } }
+        // The tap leaves the tab, the query and the selection untouched.
+        awaitText("Adele")
+        assertTrue(find(instrumentation.uiAutomation.rootInActiveWindow) { it.text?.toString()?.startsWith("Selezionati") == true } == null)
         println("wave04-ui: offline filter and unified search")
         clickDescription("Cancella ricerca")
         clickTab("Brani")
