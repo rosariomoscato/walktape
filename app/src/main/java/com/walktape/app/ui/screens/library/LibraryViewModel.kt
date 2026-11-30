@@ -157,6 +157,26 @@ class LibraryViewModel : ViewModel() {
         }
     }
 
+    /**
+     * UX01-T01: plays a song from the unified search ("Tutti") right away. The row only carries
+     * the id, so the song is resolved against the current index first; a song that is no longer
+     * there shows the existing "no longer available" message and starts nothing.
+     */
+    fun playNowResult(songId: String) {
+        val profileId = activeProfile.value?.id ?: return
+        if (mutableQueueBusy.value) return
+        mutableQueueBusy.value = true
+        mutableQueueError.value = false
+        viewModelScope.launch {
+            try {
+                val song = database.libraryDao().songsByIds(profileId, listOf(songId)).firstOrNull()
+                if (activeProfile.value?.id != profileId) return@launch
+                if (song == null) { mutableQueueError.value = true; return@launch }
+                Graph.playback.playNow(listOf(song))
+            } finally { mutableQueueBusy.value = false }
+        }
+    }
+
     /** Adds the selection to an existing own playlist, or creates a new one with these songs. */
     fun addSelectionToPlaylist(playlistId: String?, newName: String, visibleItems: List<Any>) {
         val profileId = activeProfile.value?.id ?: return

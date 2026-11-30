@@ -2558,3 +2558,67 @@ Task: UX01-T02
   TalkBack, il layout a 360 dp con font al 200% e le catture IT/EN.
 - **Prossimo passo** — Revisione della PR verso `main`; UX01-T03 dipende dal parametro
   `onClick` introdotto qui. Il merge spetta al proprietario.
+
+## 2026-11-30 — Brani della ricerca «Tutti» riproducibili al tocco
+
+Task: UX01-T01
+
+- **Attività** — Riprodotto sul sorgente di v0.2.0: nella tab «Tutti» della libreria le righe di
+  tipo Brano erano puro testo, senza azione al tocco, mentre album, artisti, generi e playlist
+  aprivano il dettaglio (`SearchItems` usava `if (result.kind == "SONG") contents() else
+  TextButton(...)`), contro «player raggiungibile da ogni schermata» di `SPEC.md`. Ora il tocco
+  su una riga Brano avvia subito quel brano con la semantica esistente di «Riproduci ora»:
+  con coda vuota la crea e avvia, con un brano in corso lo inserisce dopo il corrente e lo avvia,
+  la coda esistente non viene sostituita. Il tocco non cambia tab, query o selezione. Nessuna
+  pressione prolungata, selezione multipla, raggruppamento o nuova stringa (perimetro dell'issue).
+- **File e decisioni** — `BrowseComponents.kt`, solo `SearchItems`: la riga Brano è un
+  `TextButton` a tutta larghezza come gli altri tipi, stesso contenuto (titolo; «Brani • artista»
+  con l'etichetta di tipo già usata, `library_tab_songs`) e icona `PlayArrow` decorativa a destra
+  (`contentDescription = null`: TalkBack legge un unico pulsante con titolo, tipo e artista).
+  Aggiunto `testTag` `library-search-song-<id>` sullo schema di `library-album-`/`library-song-`.
+  Album, artisti, generi e playlist sono invariati. `LibraryViewModel.playNowResult(songId)`:
+  ignora il tocco se una richiesta precedente è in corso (condivide `queueBusy` con le azioni da
+  selezione), risolve il brano con `libraryDao().songsByIds(profileId, listOf(songId))`,
+  ricontrolla il profilo attivo e chiama `Graph.playback.playNow(listOf(song))`; brano assente
+  dall'indice → `queueError` true e nessuna riproduzione. `LibraryScreen.kt`: passa
+  `viewModel::playNowResult` a `SearchItems` e mostra, solo nella tab «Tutti», il messaggio
+  esistente `selection_queue_unavailable` quando `queueError` è attivo. Scostamento motivato
+  dal file list: nel codice precedente quel messaggio era reso solo dentro il pannello della
+  selezione multipla (tab Brani/Album con selezione non vuota), quindi il riuso di `queueError`
+  richiesto dall'issue non sarebbe stato visibile dalla ricerca. L'errore si azzera al tocco
+  successivo e al cambio di tab, query o filtro (`clearSelection` esistente). Invariati
+  `PlaybackConnection`, servizio di riproduzione, entità Room, `app/schemas/**`, file di build.
+- **Verifiche** — Prima esecuzione congiunta su `117ed99` (`9c53e70` + la correzione; JBR,
+  Kotlin in-process con `-D` e `-P`, `--max-workers=2`, log `wt-ux01-t01-build-final.log` in
+  temp/opencode, in parallelo alla build di un'altra sessione su un altro worktree):
+  `:app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug` →
+  `BUILD SUCCESSFUL in 33m 34s` (84 task, 81 eseguiti), JVM 201 test con 199 passati e 2 saltati,
+  lint 0 errori/53 avvisi. Durante quella build `main` è avanzato a `e6e831d` (UX01-T02, che tocca
+  `LibraryScreen.kt` e `LibraryNavigationTest.kt`, file modificati anche qui): la branch è stata
+  ribasata — conflitti solo negli import del test (unione) e in coda a questo log (voci T02 e T01
+  conservate entrambe) — e il gate è stato ripetuto sull'albero finale `84e78ea`: **`BUILD
+  SUCCESSFUL in 9m 46s`** (84 task, 23 eseguiti e 61 up-to-date, log
+  `wt-ux01-t01-build-rebased.log`). JVM: **205 test, 203 passati, 0 falliti, 0 errori**, 2 saltati =
+  i due opt-in Navidrome (`RealServerTest`, `RealWave07ApiTest`) che si saltano senza
+  `local/test-server.env`. Lint: **0 errori e 53 avvisi**, nessuno nei quattro file toccati.
+  APK debug (28.719.068 byte) e androidTest (1.366.811 byte) generati; nelle dex dell'APK debug
+  risultano `playNowResult` e `library-search-song-`, in quello di test la stringa del passo nuovo.
+  `git diff --check` pulito; `app/schemas/**` invariato dopo le build.
+  Test strumentato esteso in `LibraryNavigationTest.tabsDetailsSearchAndSelectionRemainUsable`,
+  sezione ricerca unificata dopo `awaitText("Adele")`: chiude la tastiera solo se mostrata,
+  prende la prima riga Brano visibile dal `testTag`, controlla che il pulsante contenga il titolo
+  e la riga «Brani • artista», la tocca e attende con `Graph.playback.state` (pattern
+  `awaitBridge` di `QueueSelectionTest`, 30 s) che quel brano sia l'occorrenza corrente e in
+  riproduzione; poi mette in pausa senza svuotare la coda e verifica che query e risultati
+  restino e che non esista una selezione. Richiede il seed manuale (`assumeTrue` come gli altri)
+  e il server del profilo di controllo raggiungibile dall'emulatore per `isPlaying`.
+  Compilato nel secondo APK ma **non eseguito**: nessun emulatore acceso (`adb devices` vuoto) e
+  il seed richiede il Navidrome del proprietario, fuori perimetro. Prima della correzione la riga
+  non aveva antenato cliccabile né il tag: il passo sarebbe fallito con «Expected UI element did
+  not appear». Non verificati: riproduzione reale dal tocco (coda vuota e con brano in corso),
+  brano assente con messaggio, TalkBack reale, layout a 360 dp e font al 200%, catture IT/EN.
+- **Stato** — Correzione pronta per la revisione; il comportamento a runtime non è verificato su
+  emulatore, solo compilato e coperto da un test strumentato non ancora eseguito.
+- **Prossimo passo** — Revisione della PR; con l'emulatore del seed acceso e stabile, eseguire
+  `LibraryNavigationTest` e collaudare a mano il tocco in «Tutti» (coda vuota, brano in corso,
+  brano rimosso dall'indice). Il merge spetta al proprietario.
