@@ -2652,3 +2652,39 @@ Task: UX01-T03
   il tocco, il cuore, l'audio, TalkBack e il layout a 360 dp con font al 200%.
 - **Prossimo passo** — Revisione della PR verso `main`. Il merge spetta al
   proprietario.
+
+## 2026-11-30 — Riproduzione di tutti i preferiti dalla Panoramica
+
+Task: UX01-T04
+
+- **Attività** — Su `origin/main` (`54a5d30`, PR #13) confermata l'anteprima
+  limitata a otto brani e l'assenza di un comando per riprodurre tutti i preferiti.
+  La sezione ora mostra «Riproduci preferiti» e «Riproduci a caso» quando il
+  profilo ha brani preferiti. Entrambe le azioni sostituiscono la coda e
+  riproducono dal primo brano, con l'origine «Preferiti» / «Favorites».
+- **File e decisioni** — `HomeSections.kt` usa due `TextButton` da almeno 48 dp
+  in una `FlowRow` e risorse IT/EN in `favorites.xml`. `LibraryViewModel.kt`
+  riusa `queueBusy`, ricontrolla il profilo dopo la lettura e mostra l'errore
+  esistente se la lista è diventata vuota. `BrowseDao.kt` aggiunge una sola
+  query al tocco, ordinata per `starred DESC, id`. `PlaybackOrder.kt` condivide
+  la permutazione già usata dalla pagina artista. La coda usa l'API
+  `playQueue` esistente, che disattiva lo shuffle del player. Il diff lascia
+  intatti il tocco sulle righe e il cuore della #4, il motore e lo schema Room.
+- **Verifiche** — `gradlew.bat :app:testDebugUnitTest :app:lintDebug
+  :app:assembleDebug :app:assembleDebugAndroidTest` con JBR, Kotlin in-process e
+  `--max-workers=2` ha dato `BUILD SUCCESSFUL in 15m 20s`. JVM: 204 passati,
+  0 fallimenti e 2 opt-in Navidrome saltati. `PlaybackOrderTest` verifica ordine,
+  permutazione con seed e lista vuota. Lint: 0 errori e 53 avvisi. APK debug
+  e androidTest generati. Una prova separata su SQLite in memoria ha verificato
+  il risultato della query del DAO con dieci preferiti, limite di anteprima a
+  otto, parità di data, profili isolati e lista vuota. `git diff --check` passato.
+  Durante il gate `main` è avanzato a `70b59d7` con il solo workflow CI
+  della #12. Dopo il fast-forward della branch, lo stesso gate ha dato
+  `BUILD SUCCESSFUL in 10s` (1 task eseguito, 83 up-to-date).
+- **Stato** — Pronto per revisione. `FavoriteSongsOrderTest` su Room in
+  memoria è compilato. `adb devices -l` non mostrava dispositivi, quindi
+  restano da eseguire il test instrumentato e il collaudo UI con fixture:
+  coda e avvio, doppio tocco, cambio profilo, lista svuotata, cassetta IT/EN,
+  TalkBack e layout a 360 dp con font al 200%.
+- **Prossimo passo** — Revisione della PR della #5 verso `main` e collaudo
+  Android su ambiente di test. Il merge spetta al proprietario.

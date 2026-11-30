@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_play">Riproduci preferiti</string>
+    <string name="favorites_play_shuffle">Riproduci a caso</string>
+</resources>

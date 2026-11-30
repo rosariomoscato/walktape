@@ -66,6 +66,8 @@ interface BrowseDao {
     fun favoriteAlbums(profileId: Long): Flow<List<AlbumEntity>>
     @Query("SELECT * FROM song WHERE profileId=:profileId AND starred IS NOT NULL AND starred != '' ORDER BY starred DESC, id LIMIT 8")
     fun favoriteSongs(profileId: Long): Flow<List<SongEntity>>
+    @Query("SELECT * FROM song WHERE profileId=:profileId AND starred IS NOT NULL AND starred != '' ORDER BY starred DESC, id")
+    suspend fun allFavoriteSongs(profileId: Long): List<SongEntity>
     @Query("SELECT * FROM artist WHERE profileId=:profileId AND starred IS NOT NULL AND starred != '' ORDER BY starred DESC, id LIMIT 8")
     fun favoriteArtists(profileId: Long): Flow<List<ArtistEntity>>
     @Query("SELECT s.* FROM song s JOIN local_audio l ON l.profileId=s.profileId AND l.songId=s.id WHERE s.profileId=:profileId AND l.bytes>0 ORDER BY s.title LIMIT 8")

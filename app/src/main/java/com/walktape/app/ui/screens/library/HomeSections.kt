@@ -54,6 +54,36 @@ fun HomeSections(model: LibraryViewModel, onAlbum: (String) -> Unit, onArtist: (
         if (home.played.isEmpty()) item { HomeEmpty(R.string.home_section_empty) }
         items(home.played, key = { "played:${it.id}" }) { album -> AlbumRow(album) { onAlbum(album.id) } }
         item { SectionHeader(stringResource(R.string.home_favorites)) }
+        if (home.favoriteSongs.isNotEmpty()) item {
+            val queueBusy by model.queueBusy.collectAsStateWithLifecycle()
+            val origin = stringResource(R.string.home_favorites)
+            fun playFavorites(randomOrder: Boolean) {
+                if (model.activeProfile.value?.id == home.profileId) model.playFavorites(randomOrder, origin)
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                TextButton(
+                    onClick = { playFavorites(randomOrder = false) },
+                    enabled = !queueBusy,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.favorites_play)) }
+                TextButton(
+                    onClick = { playFavorites(randomOrder = true) },
+                    enabled = !queueBusy,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.favorites_play_shuffle)) }
+            }
+        }
+        item {
+            val queueError by model.queueError.collectAsStateWithLifecycle()
+            if (queueError) Text(
+                stringResource(R.string.selection_queue_unavailable),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
         if (home.favoriteAlbums.isEmpty() && home.favoriteSongs.isEmpty() && home.favoriteArtists.isEmpty()) item { HomeEmpty(R.string.home_section_empty) }
         items(home.favoriteAlbums, key = { "favoriteAlbum:${it.id}" }) { album ->
             AlbumRow(album, onToggleFavorite = { model.toggleAlbumFavorite(album.profileId, album.id, album.starred == null) }) { onAlbum(album.id) }
