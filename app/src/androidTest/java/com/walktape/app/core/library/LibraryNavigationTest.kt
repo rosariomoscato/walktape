@@ -9,15 +9,26 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.walktape.app.Graph
 import com.walktape.app.MainActivity
+import com.walktape.app.R
 import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.db.PlaylistEntryEntity
 import com.walktape.app.core.db.SongEntity
+import com.walktape.app.core.net.ApiResult
 import com.walktape.app.playback.PlaybackSnapshot
+import com.walktape.app.playback.TestAudioEngine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okio.Buffer
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -195,6 +206,110 @@ class LibraryNavigationTest {
         }
         } finally {
         withContext(Dispatchers.Main) { Graph.playback.controller.value?.let { it.pause(); it.clearMediaItems() } }
+        }
+    }
+
+    /** UX01-T03: the Overview row plays immediately and its heart is a separate action. */
+    @Test fun tappingAnOverviewFavoritePlaysItAndKeepsTheQueue(): Unit = runBlocking {
+        assumeTrue("Use a clean test installation", Graph.database.profileDao().count() == 0)
+        val context = instrumentation.targetContext
+        val automation = instrumentation.uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        }
+        val wav = TestAudioEngine.wav(ShortArray(8_000 * 60))
+        MockWebServer().apply {
+            dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    when (request.url.encodedPath.substringAfterLast('/')) {
+                        "stream.view" -> MockResponse.Builder()
+                            .addHeader("Content-Type", "audio/wav").body(Buffer().write(wav)).build()
+                        "ping.view", "star.view", "unstar.view", "scrobble.view" ->
+                            MockResponse.Builder().body(
+                                """{"subsonic-response":{"status":"ok","version":"1.16.1"}}"""
+                            ).build()
+                        else -> MockResponse.Builder().code(404).build()
+                    }
+            }
+            start()
+        }.use { server ->
+            val login = Graph.profiles.addVerified(
+                "UX01-T03 fixture", server.url("/").toString(), "fixture", "fixture-only", true
+            )
+            assertTrue("Fixture login must succeed", login is ApiResult.Success)
+            val profileId = (login as ApiResult.Success).value
+            val song = SongEntity(
+                profileId, "ux01-t03-favorite", null, null, null,
+                "Overview favorite fixture", null, "Fixture artist", null, null,
+                1, 1, null, null, null, 60, 128, "wav", "audio/wav", wav.size.toLong(),
+                null, null, null, null
+            )
+            val tail = song.copy(id = "ux01-t03-tail", title = "Queue tail fixture")
+            val library = Graph.database.libraryDao()
+            val favorites = Graph.starRepository()
+            try {
+                library.upsertSongs(listOf(song, tail))
+                Graph.networkGate.awaitReady()
+                assertNull(favorites.setStarred(profileId, StarRepository.Kind.SONG, song.id, true))
+                instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                awaitBridge("Fixture playback must start with an empty queue") {
+                    it.connected && !it.hasMedia && !it.playWhenReady
+                }
+
+                fun favoriteRow() = awaitNode {
+                    it.viewIdResourceName?.endsWith("library-song-${song.id}") == true && it.isVisibleToUser
+                }
+                val row = favoriteRow()
+                assertTrue("Favorite row must be clickable", row.isClickable)
+                assertTrue(find(row) { it.text?.contains(song.title) == true } != null)
+                assertTrue(find(row) { it.text?.contains("Fixture artist") == true } != null)
+                val heartLabel = context.getString(R.string.favorite_remove)
+                val heart = awaitNode { node ->
+                    node.isVisibleToUser && node.isClickable &&
+                        (node.contentDescription?.toString() == heartLabel ||
+                            node.parent?.viewIdResourceName == row.viewIdResourceName &&
+                            find(node) { it.contentDescription?.toString() == heartLabel } != null)
+                }
+                assertTrue("Heart must be a separate clickable control", heart != row)
+                assertTrue(heart.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                withTimeout(30_000) {
+                    while (library.songsByIds(profileId, listOf(song.id)).single().starred != null) delay(100)
+                }
+                val afterHeart = Graph.playback.state.value
+                assertTrue("Removing a favorite must not start playback",
+                    !afterHeart.hasMedia && !afterHeart.playWhenReady)
+
+                assertNull(favorites.setStarred(profileId, StarRepository.Kind.SONG, song.id, true))
+                assertTrue(favoriteRow().performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                awaitBridge("Tapping the favorite must start it from an empty queue") { state ->
+                    state.isPlaying && state.queue.singleOrNull()?.let {
+                        it.isCurrent && it.mediaId == song.id
+                    } == true
+                }
+
+                withContext(Dispatchers.Main) { Graph.playback.appendToQueue(listOf(tail)) }
+                awaitBridge("Fixture queue must contain the original occurrence and its tail") { state ->
+                    state.queue.map { it.mediaId } == listOf(song.id, tail.id) && state.queue.first().isCurrent
+                }
+                val before = Graph.playback.state.value.queue
+                assertTrue(favoriteRow().performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                awaitBridge("Tapping the favorite must insert and play it without replacing the queue") { state ->
+                    val queue = state.queue
+                    queue.size == 3 && queue[0].entryId == before[0].entryId &&
+                        queue[2].entryId == before[1].entryId && queue[1].mediaId == song.id &&
+                        queue[1].isCurrent && state.isPlaying
+                }
+            } finally {
+                try {
+                    withContext(Dispatchers.Main) {
+                        Graph.playback.controller.value?.let { it.pause(); it.clearMediaItems() }
+                    }
+                    favorites.setStarred(profileId, StarRepository.Kind.SONG, song.id, false)
+                } finally {
+                    Graph.profiles.remove(profileId)
+                }
+            }
         }
     }
 

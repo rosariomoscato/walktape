@@ -59,7 +59,11 @@ fun HomeSections(model: LibraryViewModel, onAlbum: (String) -> Unit, onArtist: (
             AlbumRow(album, onToggleFavorite = { model.toggleAlbumFavorite(album.profileId, album.id, album.starred == null) }) { onAlbum(album.id) }
         }
         items(home.favoriteSongs, key = { "favoriteSong:${it.id}" }) { song ->
-            SongRow(song, onToggleFavorite = { model.toggleSongFavorite(song) })
+            SongRow(
+                song,
+                onClick = { Graph.playback.playNow(listOf(song)) },
+                onToggleFavorite = { model.toggleSongFavorite(song) },
+            )
         }
         items(home.favoriteArtists, key = { "favoriteArtist:${it.id}" }) { artist ->
             TextButton(onClick = { onArtist(artist.id) }, modifier = Modifier.fillMaxWidth()) { Text(artist.name) }

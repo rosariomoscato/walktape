@@ -2622,3 +2622,33 @@ Task: UX01-T01
 - **Prossimo passo** — Revisione della PR; con l'emulatore del seed acceso e stabile, eseguire
   `LibraryNavigationTest` e collaudare a mano il tocco in «Tutti» (coda vuota, brano in corso,
   brano rimosso dall'indice). Il merge spetta al proprietario.
+
+## 2026-11-30 — Riproduzione dei brani preferiti dalla Panoramica
+
+Task: UX01-T03
+
+- **Attività** — Confermata sul sorgente di `c250548` l'assenza del callback sulla
+  riga. Il tocco usa «Riproduci ora». Con coda vuota avvia il brano, con una coda
+  attiva lo inserisce dopo il corrente e passa alla nuova occorrenza.
+- **File e decisioni** — In `HomeSections.kt` cambia solo il blocco `favoriteSongs`.
+  Il parametro `SongRow.onClick` arriva da UX01-T02 (PR #10). Il cuore conserva
+  `onToggleFavorite`. `LibraryNavigationTest.tappingAnOverviewFavoritePlaysItAndKeepsTheQueue`
+  crea un profilo temporaneo su un'installazione di test senza profili, con
+  MockWebServer e audio WAV sintetico. Usa `Graph.starRepository()` per preparare
+  il preferito e lo rimuove insieme al profilo in `finally`. Il caso controlla
+  le azioni accessibili separate e, tramite `Graph.playback.state`, la coda vuota,
+  il brano corrente e gli ID delle occorrenze già in coda.
+- **Verifiche** — Esecuzione congiunta di `:app:testDebugUnitTest`, `:app:lintDebug`,
+  `:app:assembleDebug` e `:app:assembleDebugAndroidTest` con JBR e compilatore
+  Kotlin in-process e `--max-workers=2`. Primo passaggio `BUILD SUCCESSFUL in 20m 48s`.
+  La verifica incrementale sul diff finale ha dato `BUILD SUCCESSFUL in 5m 10s`.
+  JVM 203 passati su 205, zero fallimenti ed errori, 2 test Navidrome opt-in
+  saltati. Lint 0 errori e 53 avvisi, nessuno nei file toccati. Generati gli APK
+  debug e androidTest. Controllati manifest e file DEX in entrambi gli APK, con
+  il nuovo metodo di test presente nel DEX di androidTest. `git diff --check`
+  passato.
+- **Stato** — Regressione Android compilata. `adb devices` era vuoto, quindi
+  il test non è stato eseguito. Restano da verificare su un emulatore di test
+  il tocco, il cuore, l'audio, TalkBack e il layout a 360 dp con font al 200%.
+- **Prossimo passo** — Revisione della PR verso `main`. Il merge spetta al
+  proprietario.
