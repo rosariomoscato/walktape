@@ -51,13 +51,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.random.Random
-
-internal fun <T> artistPlaybackOrder(
-    songs: List<T>,
-    randomOrder: Boolean,
-    random: Random = Random.Default,
-): List<T> = if (randomOrder) songs.shuffled(random) else songs
 
 class DetailViewModel(private val profileId: Long, private val key: String) : ViewModel() {
     private val dao = Graph.database.libraryDao()
@@ -90,7 +83,7 @@ class DetailViewModel(private val profileId: Long, private val key: String) : Vi
                 if (Graph.database.profileDao().active()?.id != profileId) return@launch
                 _playUnavailable.value = songs.isEmpty()
                 if (songs.isNotEmpty()) {
-                    Graph.playback.playQueue(artistPlaybackOrder(songs, shuffle), 0, queueOrigin = artist.name)
+                    Graph.playback.playQueue(playbackOrder(songs, shuffle), 0, queueOrigin = artist.name)
                 }
             } finally {
                 _playBusy.value = false

@@ -177,6 +177,26 @@ class LibraryViewModel : ViewModel() {
         }
     }
 
+    fun playFavorites(randomOrder: Boolean, origin: String) {
+        val profileId = activeProfile.value?.id ?: return
+        if (mutableQueueBusy.value) return
+        mutableQueueBusy.value = true
+        mutableQueueError.value = false
+        viewModelScope.launch {
+            try {
+                val songs = database.browseDao().allFavoriteSongs(profileId)
+                if (database.profileDao().active()?.id != profileId || activeProfile.value?.id != profileId) {
+                    return@launch
+                }
+                if (songs.isEmpty()) {
+                    mutableQueueError.value = true
+                    return@launch
+                }
+                Graph.playback.playQueue(playbackOrder(songs, randomOrder), 0, queueOrigin = origin)
+            } finally { mutableQueueBusy.value = false }
+        }
+    }
+
     /** Adds the selection to an existing own playlist, or creates a new one with these songs. */
     fun addSelectionToPlaylist(playlistId: String?, newName: String, visibleItems: List<Any>) {
         val profileId = activeProfile.value?.id ?: return

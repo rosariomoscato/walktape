@@ -297,6 +297,7 @@ class FakeBrowseDao : BrowseDao {
     override fun playedAlbums(profileId: Long): Flow<List<AlbumEntity>> = MutableStateFlow(emptyList())
     override fun favoriteAlbums(profileId: Long): Flow<List<AlbumEntity>> = MutableStateFlow(emptyList())
     override fun favoriteSongs(profileId: Long): Flow<List<SongEntity>> = MutableStateFlow(emptyList())
+    override suspend fun allFavoriteSongs(profileId: Long): List<SongEntity> = emptyList()
     override fun favoriteArtists(profileId: Long): Flow<List<ArtistEntity>> = MutableStateFlow(emptyList())
     override fun localSongs(profileId: Long): Flow<List<SongEntity>> = MutableStateFlow(emptyList())
     override fun homePlaylists(profileId: Long): Flow<List<PlaylistEntity>> = MutableStateFlow(emptyList())
