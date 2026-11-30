@@ -11,8 +11,13 @@ import com.walktape.app.Graph
 import com.walktape.app.MainActivity
 import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.db.PlaylistEntryEntity
+import com.walktape.app.core.db.SongEntity
+import com.walktape.app.playback.PlaybackSnapshot
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -136,6 +141,43 @@ class LibraryNavigationTest {
         } finally {
             if (fixtureCreated) browse.deletePlaylist(profile.id,fixtureId)
         }
+    }
+
+    /** UX01-T02: a song listed in a genre page plays right away when tapped. */
+    @Test fun tappingASongInAGenrePagePlaysIt(): Unit = runBlocking {
+        assumeTrue("Manual UI seed required", File("/data/local/tmp/wt-seed").exists())
+        val automation=instrumentation.uiAutomation
+        automation.serviceInfo=automation.serviceInfo.apply {
+            flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        }
+        val profile = Graph.database.profileDao().active()!!
+        // Same source and order as the genre page: the first row it lists.
+        val listed=Graph.database.browseDao().genreNames(profile.id).first().firstOrNull()?.let { genre ->
+            (Graph.database.libraryDao().genreSongsPaging(profile.id,genre)
+                .load(PagingSource.LoadParams.Refresh<Int>(null,1,false)) as PagingSource.LoadResult.Page<Int,SongEntity>)
+                .data.firstOrNull()?.let { genre to it }
+        }
+        assumeTrue("Indexed profile must expose a genre with a song", listed!=null)
+        val (genre, first) = listed!!
+        try {
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        awaitBridge("Connection ready") { it.connected }
+        withContext(Dispatchers.Main) { Graph.playback.controller.value!!.let { it.pause(); it.clearMediaItems() } }
+        clickTab("Generi")
+        clickText(genre)
+        // The genre page is a separate destination: its rows expose no resource id, so the row is read by title.
+        clickText(first.title)
+        awaitBridge("Tapping a song in a genre page must play it right away") { state ->
+            state.queue.size==1 && state.queue[0].isCurrent && state.queue[0].mediaId==first.id && state.playWhenReady
+        }
+        } finally {
+        withContext(Dispatchers.Main) { Graph.playback.controller.value?.let { it.pause(); it.clearMediaItems() } }
+        }
+    }
+
+    private suspend fun awaitBridge(message: String, condition: (PlaybackSnapshot) -> Boolean) {
+        val matched = withTimeoutOrNull(30_000) { Graph.playback.state.first { condition(it) } }
+        assertTrue(message, matched != null)
     }
 
     private fun awaitText(text: String) = awaitNode { it.text?.toString()?.equals(text,ignoreCase=true) == true }

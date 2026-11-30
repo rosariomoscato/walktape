@@ -348,7 +348,8 @@ fun GenreDetailScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(count = songs.itemCount, key = songs.itemKey { it.id }) { index ->
                 songs[index]?.let { song ->
-                    SongRow(song, onToggleFavorite = { libraryModel.toggleSongFavorite(song) })
+                    SongRow(song, onClick = { Graph.playback.playNow(listOf(song)) },
+                        onToggleFavorite = { libraryModel.toggleSongFavorite(song) })
                 }
             }
         }
