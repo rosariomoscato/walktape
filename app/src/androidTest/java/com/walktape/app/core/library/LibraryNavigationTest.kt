@@ -1,8 +1,10 @@
 package com.walktape.app.core.library
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.paging.PagingSource
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -276,6 +278,9 @@ class LibraryNavigationTest {
                     it.viewIdResourceName?.endsWith("library-song-${song.id}") == true && it.isVisibleToUser
                 }
                 val row = favoriteRow()
+                assertNull(find(instrumentation.uiAutomation.rootInActiveWindow) {
+                    it.isVisibleToUser && it.contentDescription?.toString() == context.getString(R.string.player_open)
+                })
                 assertTrue("Favorite row must be clickable", row.isClickable)
                 assertTrue(find(row) { it.text?.contains(song.title) == true } != null)
                 assertTrue(find(row) { it.text?.contains("Fixture artist") == true } != null)
@@ -316,6 +321,7 @@ class LibraryNavigationTest {
                         queue[1].isCurrent && state.isPlaying
                 }
                 verifySearchPlaybackAndClearing(tail)
+                verifyMiniPlayer(tail)
                 verifyMetadataNavigation(tail, guestAlbum.name, curator.name)
             } finally {
                 try {
@@ -328,6 +334,62 @@ class LibraryNavigationTest {
                 }
             }
         }
+    }
+
+    private suspend fun verifyMiniPlayer(song: SongEntity) {
+        val context = instrumentation.targetContext
+        val openPlayer = context.getString(R.string.player_open)
+        val playerTitle = context.getString(R.string.player_title)
+        val searchTag = "library-search-song-${song.id}"
+        withContext(Dispatchers.Main) {
+            Graph.playback.controller.value!!.apply {
+                pause()
+                seekTo(1_500)
+            }
+        }
+        awaitBridge("Fixture must have a nonzero paused position") {
+            it.songId == song.id && !it.playWhenReady && it.positionMs in 1_500..1_999
+        }
+        val paused = Graph.playback.state.value
+        val metadata = awaitNode { node ->
+            node.isVisibleToUser && node.isClickable && node.actionList.any {
+                it.id == AccessibilityNodeInfo.ACTION_CLICK && it.label?.toString() == openPlayer
+            }
+        }
+        for (text in listOf(song.title, checkNotNull(song.artist))) {
+            assertTrue("Metadata action must expose $text", find(metadata) {
+                it.text?.contains(text) == true
+            } != null)
+        }
+        val bounds = Rect().also(metadata::getBoundsInScreen)
+        val minTarget = 48 * context.resources.displayMetrics.density
+        assertTrue("Metadata action must be at least 48 dp", bounds.width() >= minTarget - 1 &&
+            bounds.height() >= minTarget - 1)
+        performOnClickable(metadata, AccessibilityNodeInfo.ACTION_CLICK)
+        awaitText(playerTitle)
+        assertNull(find(instrumentation.uiAutomation.rootInActiveWindow) {
+            it.isVisibleToUser && it.contentDescription?.toString() == openPlayer
+        })
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        awaitNode { it.isVisibleToUser && it.viewIdResourceName?.endsWith(searchTag) == true }
+        awaitNode { it.isVisibleToUser && it.contentDescription?.toString() == openPlayer }
+        val returned = Graph.playback.state.value
+        assertEquals(paused.queue, returned.queue)
+        assertEquals(paused.itemKey, returned.itemKey)
+        assertEquals(paused.positionMs, returned.positionMs)
+        assertEquals(paused.playWhenReady, returned.playWhenReady)
+        assertEquals(paused.isPlaying, returned.isPlaying)
+
+        clickDescription(context.getString(R.string.playback_previous))
+        awaitBridge("Previous must move to the preceding occurrence") { it.itemKey != paused.itemKey }
+        clickDescription(context.getString(R.string.playback_next))
+        awaitBridge("Next must return to the fixture track") { it.itemKey == paused.itemKey }
+        clickDescription(context.getString(R.string.playback_play))
+        awaitBridge("Play must resume the fixture track") { it.songId == song.id && it.isPlaying }
+        clickDescription(context.getString(R.string.playback_pause))
+        awaitBridge("Pause must leave the fixture track paused") { it.songId == song.id && !it.playWhenReady }
+        awaitNode { it.isVisibleToUser && it.viewIdResourceName?.endsWith(searchTag) == true }
+        awaitNode { it.isVisibleToUser && it.contentDescription?.toString() == openPlayer }
     }
 
     private suspend fun verifyMetadataNavigation(song: SongEntity, guestAlbum: String, curator: String) {

@@ -2823,3 +2823,35 @@ Task: UX02-T02 ([#19](https://github.com/rosariomoscato/walktape/issues/19)).
   e preferiti/selezione. Controllare TalkBack, target, layout a 360 dp/font
   200% e acquisire schermate IT/EN. Nessun dispositivo, emulatore o server
   personale utilizzato in questo incremento.
+
+## 2026-12-01 — Mini-player tappabile
+
+Task: UX02-T03 ([#20](https://github.com/rosariomoscato/walktape/issues/20)).
+
+- **Base** — worktree pulito su `origin/main` verificato a
+  `b333a8de3f2726c4d0deccb2b562aa5620a2acae`, con #18, #21 e #23.
+  Presa in carico manuale con OpenCode, `factory:hold` mantenuto.
+- **Interfaccia** — `PlaybackControls.kt` rende l'area titolo/artista un
+  controllo cliccabile separato dal trasporto, alto almeno 48 dp. Usa
+  `player_open` in IT/EN come etichetta dell'azione, lasciando titolo e artista
+  nel testo accessibile. L'impaginazione esistente a una o due righe si applica
+  anche con il rail. In `MainActivity.kt` freccia e metadati usano lo stesso
+  callback, che legge la destinazione corrente al tocco per evitare una doppia
+  apertura prima che la barra scompaia. Le condizioni di visibilità restano
+  quelle esistenti.
+- **Regressione** — il caso MockWebServer di `LibraryNavigationTest` ora
+  verifica etichetta, metadati, dimensione del target, apertura con azione
+  accessibile, ritorno alla ricerca con coda, posizione e stato invariati,
+  visibilità e azioni Precedente/Successivo/Play/Pausa separate.
+- **Gate su host** — `assembleDebug`, `testDebugUnitTest`, `lintDebug` e
+  `assembleDebugAndroidTest` nello stesso avvio: `BUILD SUCCESSFUL` in 15m33s
+  (JBR, Kotlin in-process, due worker). JVM: 207 superati e 2 opt-in Navidrome
+  saltati. Lint: 0 errori e 53 avvisi, nessuno nei file modificati. APK debug
+  e APK di test generati; `git diff --check` passato.
+- **Collaudo cumulativo aperto** — la regressione strumentata (anche la prova
+  sulla base senza azione cliccabile) è differita. Dopo il merge, eseguire il
+  caso MockWebServer su installazione pulita e provare i tocchi singoli e rapidi
+  su titolo/artista e freccia, anche durante l'ascolto. Verificare Indietro
+  con un solo gesto, visibilità, TalkBack e layout a 360 dp/font 200% e con rail;
+  acquisire schermate IT/EN. Nessun dispositivo, AVD o server personale
+  utilizzato in questo incremento.
