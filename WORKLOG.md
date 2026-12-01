@@ -2782,3 +2782,44 @@ Task: UX01-B01 ([#16](https://github.com/rosariomoscato/walktape/issues/16)).
 - **Collaudo aperto** — Suite strumentate e verifica della coda normale e casuale
   differite alla build Android cumulativa. Nessun dispositivo, AVD, server utente
   o credenziale di test utilizzato.
+
+## 2026-12-01 — Collegamenti artista e album dai metadati
+
+Task: UX02-T02 ([#19](https://github.com/rosariomoscato/walktape/issues/19)).
+
+- **Base** — `origin/main` `28488f6c09c72f7e83c2a170ad1e47f8fdc9f655`,
+  con #18 e #21. Presa in carico manuale con OpenCode, `factory:hold` mantenuto.
+- **Identità** — `SongEntity.artistId` e `albumId` arrivano dai DTO traccia;
+  l'artista dell'album usa `AlbumEntity.artistId`. I crediti compositi di
+  `displayArtist` non sono collegati all'ID di un singolo artista. La coda
+  usa l'ID brano dell'occorrenza per rileggere l'indice, anche per dati di coda
+  salvati in precedenza. `LibraryDao` aggiunge solo un'osservazione per ID.
+  Nessun ripiego per nome o titolo: i riferimenti assenti, non indicizzati
+  o non verificabili restano testo. Controllo di profilo e destinazione al
+  tocco; le pagine aperte dai nuovi link conservano il profilo di origine.
+- **UI** — Azioni Material3 IT/EN con etichette distinte e target minimi
+  48 dp (56 dp nel dettaglio brano). In coda sono nel menu dell'occorrenza.
+  Nelle righe compatibili sono separate da play, selezione, preferiti e
+  comandi playlist, e usano solo metadati già mostrati. In Ricerca/Tutti
+  è disponibile solo il credito artista; in Dettaglio album → tracce e
+  Panoramica → scaricati compare solo l'artista. Le righe di selezione
+  nascondono i link. Il player mantiene il brano del dettaglio aperto e
+  la posizione della lista della coda al ritorno; nel dettaglio le parole
+  sincronizzate seguono il brano quando si passa ai testi.
+- **Fixture** — `MetadataLinksTest` copre crediti compilation/compositi,
+  ID omonimi, cambio profilo durante la risoluzione e destinazioni rimosse.
+  Esteso il caso MockWebServer di `LibraryNavigationTest` con collegamenti
+  ricerca/dettagli/coda, album e artisti omonimi, ritorno con query e coda
+  intatte e destinazione rimossa mentre è aperta.
+- **Gate finale su host** — `assembleDebug`, `testDebugUnitTest`, `lintDebug`
+  e `assembleDebugAndroidTest` nello stesso avvio: `BUILD SUCCESSFUL` in
+  14m28s (JBR, Kotlin in-process, due worker). JVM: 207 superati e 2 opt-in
+  Navidrome saltati. Lint: 0 errori, 53 avvisi. La compilazione AndroidTest
+  segnala anche l'uso deprecato di `AccessibilityNodeInfo.actions` nel
+  nuovo helper di scorrimento. `git diff --check` e parità risorse IT/EN verificati.
+- **Collaudo cumulativo aperto** — Eseguire il caso fixture su installazione
+  pulita. Provare cambio profilo con destinazione aperta, coda compatta e
+  affiancata, ritorno senza effetti su posizione/riproduzione, tocchi UX01
+  e preferiti/selezione. Controllare TalkBack, target, layout a 360 dp/font
+  200% e acquisire schermate IT/EN. Nessun dispositivo, emulatore o server
+  personale utilizzato in questo incremento.

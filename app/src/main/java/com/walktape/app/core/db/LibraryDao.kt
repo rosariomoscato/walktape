@@ -136,6 +136,9 @@ interface LibraryDao {
     @Query("SELECT * FROM song WHERE profileId = :profileId AND id = :id LIMIT 1")
     suspend fun song(profileId: Long, id: String): SongEntity?
 
+    @Query("SELECT * FROM song WHERE profileId = :profileId AND id = :id")
+    fun observeSong(profileId: Long, id: String): Flow<SongEntity?>
+
     @Query("SELECT * FROM album WHERE profileId = :profileId AND artistId = :artistId ORDER BY year IS NULL, year, name COLLATE NOCASE, id LIMIT :limit OFFSET :offset")
     suspend fun artistAlbumsWindow(profileId: Long, artistId: String, limit: Int, offset: Int): List<AlbumEntity>
 

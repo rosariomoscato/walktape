@@ -77,6 +77,9 @@ class FakeLibraryDao : LibraryDao {
     override suspend fun artistSongs(profileId: Long, artistId: String): List<SongEntity> =
         songs.values.filter { it.profileId == profileId && it.artistId == artistId }
     override fun observeArtist(profileId: Long, id: String): Flow<ArtistEntity?> = MutableStateFlow(artists[profileId to id])
+
+    override fun observeSong(profileId: Long, id: String): Flow<SongEntity?> =
+        MutableStateFlow(songs[profileId to id])
     override suspend fun setSongStarred(profileId: Long, id: String, timestamp: String?): Int {
         val row = songs[profileId to id] ?: return 0
         songs[profileId to id] = row.copy(starred = timestamp); return 1

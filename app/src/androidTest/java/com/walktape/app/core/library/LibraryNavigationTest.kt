@@ -10,6 +10,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.walktape.app.Graph
 import com.walktape.app.MainActivity
 import com.walktape.app.R
+import com.walktape.app.core.db.AlbumEntity
+import com.walktape.app.core.db.ArtistEntity
 import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.db.PlaylistEntryEntity
 import com.walktape.app.core.db.SongEntity
@@ -29,6 +31,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -244,10 +247,22 @@ class LibraryNavigationTest {
                 1, 1, null, null, null, 60, 128, "wav", "audio/wav", wav.size.toLong(),
                 null, null, null, null
             )
-            val tail = song.copy(id = "ux01-t03-tail", title = "Queue tail Beyoncé fixture")
+            val guest = ArtistEntity(profileId, "guest/right", "Guest fixture", null, 1)
+            val otherGuest = guest.copy(id = "guest/wrong")
+            val curator = ArtistEntity(profileId, "curator", "Compilation curator fixture", null, 1)
+            val compilation = AlbumEntity(profileId, "compilation/right", "Compilation fixture",
+                curator.name, curator.id, null, 1, 60, null, null, null, true, null)
+            val otherCompilation = compilation.copy(id = "compilation/wrong", artistId = otherGuest.id)
+            val guestAlbum = compilation.copy(id = "guest-album", name = "Guest solo fixture",
+                artist = guest.name, artistId = guest.id, isCompilation = false)
+            val tail = song.copy(id = "ux01-t03-tail", title = "Queue tail Beyoncé fixture",
+                artist = guest.name, artistId = guest.id, album = compilation.name,
+                albumId = compilation.id, albumArtist = curator.name)
             val library = Graph.database.libraryDao()
             val favorites = Graph.starRepository()
             try {
+                library.upsertArtists(listOf(guest, otherGuest, curator))
+                library.upsertAlbums(listOf(compilation, otherCompilation, guestAlbum))
                 library.upsertSongs(listOf(song, tail))
                 Graph.networkGate.awaitReady()
                 assertNull(favorites.setStarred(profileId, StarRepository.Kind.SONG, song.id, true))
@@ -301,6 +316,7 @@ class LibraryNavigationTest {
                         queue[1].isCurrent && state.isPlaying
                 }
                 verifySearchPlaybackAndClearing(tail)
+                verifyMetadataNavigation(tail, guestAlbum.name, curator.name)
             } finally {
                 try {
                     withContext(Dispatchers.Main) {
@@ -312,6 +328,97 @@ class LibraryNavigationTest {
                 }
             }
         }
+    }
+
+    private suspend fun verifyMetadataNavigation(song: SongEntity, guestAlbum: String, curator: String) {
+        val context = instrumentation.targetContext
+        val songArtistLink = context.getString(R.string.metadata_open_artist, song.artist)
+        val songAlbumLink = context.getString(R.string.metadata_open_album, song.album)
+        val curatorLink = context.getString(R.string.metadata_open_artist, curator)
+        val back = context.getString(R.string.action_back)
+        withContext(Dispatchers.Main) { Graph.playback.controller.value!!.pause() }
+        awaitBridge("Fixture must be paused on the compilation track") {
+            it.songId == song.id && !it.playWhenReady
+        }
+        val paused = Graph.playback.state.value
+        fun assertPlaybackPreserved() {
+            val actual = Graph.playback.state.value
+            assertEquals(paused.queue, actual.queue)
+            assertEquals(paused.itemKey, actual.itemKey)
+            assertTrue(!actual.playWhenReady)
+            assertTrue("Browsing must not seek", kotlin.math.abs(paused.positionMs - actual.positionMs) <= 1_000)
+        }
+
+        val query = "fixture beyonce"
+        val field = awaitNode { it.className?.toString() == "android.widget.EditText" }
+        assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, query)
+        }))
+        dismissImeIfShown()
+        clickText(songArtistLink)
+        awaitText(guestAlbum) // Same-named artist has no such album.
+        clickDescription(back)
+        awaitText(song.title)
+        awaitText(query)
+        assertPlaybackPreserved()
+
+        clickDescription(context.getString(R.string.player_open))
+        val details = context.getString(R.string.song_details)
+        clickScrollableText(details)
+        clickText(songArtistLink)
+        awaitText(guestAlbum)
+        clickDescription(back)
+        clickText(songAlbumLink)
+        awaitText(context.getString(R.string.playback_play_album)) // Only the intended album contains tracks.
+        awaitText(song.title)
+        clickText(curatorLink)
+        awaitText(curator)
+        clickDescription(back)
+        awaitText(song.title)
+        clickDescription(back)
+        awaitText(songAlbumLink)
+        assertPlaybackPreserved()
+        assertTrue(instrumentation.uiAutomation.performGlobalAction(
+            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+
+        clickScrollableText(context.getString(R.string.queue_open, paused.queue.size), fromStart = true)
+        val entry = paused.queue.single { it.isCurrent }
+        val row = awaitNode {
+            it.isVisibleToUser && it.viewIdResourceName?.endsWith("queue-row-${entry.entryId.replace('/', '_')}") == true
+        }
+        val actions = find(row) { it.contentDescription?.toString() == context.getString(R.string.queue_row_actions) }
+        performOnClickable(checkNotNull(actions), AccessibilityNodeInfo.ACTION_CLICK)
+        clickText(songAlbumLink)
+        awaitText(context.getString(R.string.playback_play_album))
+        Graph.database.libraryDao().deleteAlbums(song.profileId, listOf(checkNotNull(song.albumId)))
+        awaitText(context.getString(R.string.metadata_unavailable))
+        clickDescription(back)
+        awaitNode { it.isVisibleToUser && it.viewIdResourceName == row.viewIdResourceName }
+        assertPlaybackPreserved()
+    }
+
+    private fun clickScrollableText(text: String, fromStart: Boolean = false) {
+        val automation = instrumentation.uiAutomation
+        fun scroll(action: Int) = find(automation.rootInActiveWindow) {
+            it.isVisibleToUser && it.isScrollable && (it.actions and action) != 0
+        }?.performAction(action) == true
+
+        if (fromStart) repeat(6) {
+            if (scroll(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) SystemClock.sleep(300)
+        }
+        repeat(8) {
+            automation.clearCache()
+            val node = find(automation.rootInActiveWindow) {
+                it.isVisibleToUser && (it.text?.toString() == text || it.contentDescription?.toString() == text)
+            }
+            if (node != null) {
+                performOnClickable(node, AccessibilityNodeInfo.ACTION_CLICK)
+                return
+            }
+            scroll(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+            SystemClock.sleep(350)
+        }
+        error("Control not found while scrolling: $text")
     }
 
     private suspend fun verifySearchPlaybackAndClearing(song: SongEntity) {

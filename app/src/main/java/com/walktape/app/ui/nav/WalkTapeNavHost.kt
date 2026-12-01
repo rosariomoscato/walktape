@@ -1,11 +1,19 @@
 package com.walktape.app.ui.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import android.net.Uri
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.walktape.app.Graph
+import com.walktape.app.ui.components.MetadataKind
+import com.walktape.app.ui.components.MetadataNavigation
+import com.walktape.app.ui.components.isAvailable
 import com.walktape.app.ui.screens.backup.BackupScreen
 import com.walktape.app.ui.screens.diagnostics.DiagnosticsScreen
 import com.walktape.app.ui.screens.library.AlbumDetailScreen
@@ -17,6 +25,7 @@ import com.walktape.app.ui.screens.player.PlayerScreen
 import com.walktape.app.ui.screens.profiles.ProfilesScreen
 import com.walktape.app.ui.screens.settings.SettingsScreen
 import com.walktape.app.ui.screens.updates.UpdateScreen
+import kotlinx.coroutines.launch
 
 object Routes {
     const val HOME = "home"
@@ -26,8 +35,9 @@ object Routes {
     const val PLAYER = "player"
     const val BACKUP = "backup"
     const val UPDATE = "update"
-    const val ALBUM = "album/{id}"
-    const val ARTIST = "artist/{id}"
+    const val METADATA_PROFILE = "metadataProfile"
+    const val ALBUM = "album/{id}?metadataProfile={metadataProfile}"
+    const val ARTIST = "artist/{id}?metadataProfile={metadataProfile}"
     const val GENRE = "genre/{name}"
     const val PLAYLIST = "playlist/{id}"
     fun album(id: String) = "album/${Uri.encode(id)}"
@@ -41,6 +51,31 @@ fun WalkTapeNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val scope = rememberCoroutineScope()
+    MetadataNavigation(onOpen = { link ->
+        val source = navController.currentBackStackEntry
+        scope.launch {
+            val db = Graph.database
+            if (!link.isAvailable(db.libraryDao()) { db.profileDao().active()?.id }) return@launch
+            if (source != navController.currentBackStackEntry ||
+                source?.lifecycle?.currentState != Lifecycle.State.RESUMED) return@launch
+            val route = when (link.kind) {
+                MetadataKind.ARTIST -> Routes.artist(link.id)
+                MetadataKind.ALBUM -> Routes.album(link.id)
+            }
+            navController.navigate("$route?${Routes.METADATA_PROFILE}=${link.profileId}")
+        }
+    }) {
+        WalkTapeRoutes(navController, modifier)
+    }
+}
+
+@Composable
+private fun WalkTapeRoutes(navController: NavHostController, modifier: Modifier) {
+    val metadataArgs = listOf(navArgument(Routes.METADATA_PROFILE) {
+        type = NavType.LongType
+        defaultValue = 0L
+    })
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
@@ -70,17 +105,19 @@ fun WalkTapeNavHost(
         composable(Routes.BACKUP) { BackupScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.UPDATE) { UpdateScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.PLAYER) { PlayerScreen(onBack = { navController.popBackStack() }) }
-        composable(Routes.ALBUM) { entry ->
+        composable(Routes.ALBUM, arguments = metadataArgs) { entry ->
             AlbumDetailScreen(
                 albumId = entry.arguments?.getString("id") ?: "",
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                metadataProfile = entry.arguments?.getLong(Routes.METADATA_PROFILE)?.takeIf { it > 0 },
             )
         }
-        composable(Routes.ARTIST) { entry ->
+        composable(Routes.ARTIST, arguments = metadataArgs) { entry ->
             ArtistDetailScreen(
                 artistId = entry.arguments?.getString("id") ?: "",
                 onBack = { navController.popBackStack() },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) }
+                onOpenAlbum = { navController.navigate(Routes.album(it)) },
+                metadataProfile = entry.arguments?.getLong(Routes.METADATA_PROFILE)?.takeIf { it > 0 },
             )
         }
         composable(Routes.GENRE) { entry ->
