@@ -1,9 +1,12 @@
 package com.walktape.app.ui.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,7 +45,7 @@ import com.walktape.app.playback.PlaybackFailure
 import com.walktape.app.playback.PlaybackSnapshot
 
 /**
- * Mini transport bar above the navigation: the expand affordance opens the full TPS-L2 player
+ * Mini transport bar above the navigation: the metadata and arrow open the full TPS-L2 player
  * route, which hosts seek, volume, timer, suggestions and the queue.
  */
 @Composable
@@ -74,12 +78,12 @@ fun PlaybackControls(onOpenPlayer: () -> Unit) {
                 val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f
                 if (stacked) Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Metadata(state, Modifier.weight(1f))
+                        Metadata(state, onOpenPlayer, Modifier.weight(1f))
                         ExpandButton(onOpenPlayer)
                     }
                     Transport(state, Modifier.align(Alignment.CenterHorizontally))
                 } else Row(verticalAlignment = Alignment.CenterVertically) {
-                    Metadata(state, Modifier.weight(1f))
+                    Metadata(state, onOpenPlayer, Modifier.weight(1f))
                     Transport(state)
                     ExpandButton(onOpenPlayer)
                 }
@@ -90,8 +94,17 @@ fun PlaybackControls(onOpenPlayer: () -> Unit) {
 }
 
 @Composable
-private fun Metadata(state: PlaybackSnapshot, modifier: Modifier = Modifier) {
-    Column(modifier) {
+private fun Metadata(state: PlaybackSnapshot, onOpenPlayer: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.player_open),
+                onClick = onOpenPlayer
+            ),
+        verticalArrangement = Arrangement.Center
+    ) {
         Text(state.title.ifBlank { stringResource(R.string.playback_unknown_title) },
             style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(if (state.failure != null) stringResource(R.string.playback_error) else state.artist,

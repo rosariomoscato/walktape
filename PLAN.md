@@ -186,6 +186,12 @@ Sequenza approvata dall'utente 2026-10-14: sviluppare **W06-T01–T06** sul moto
 - [x] W06-T05 — Integrare accesso al player da ogni schermata, coda e layout telefono/tablet/orizzontale.
 - [ ] W06-T06 — Verificare contrasto, lettore schermo, caratteri ingranditi, touch target e coerenza con `DESIGN.md`.
 
+- [ ] UX02-T03 ([#20](https://github.com/rosariomoscato/walktape/issues/20)) —
+  apertura del player dall'area titolo/artista del mini-player, con la stessa azione
+  della freccia. Gate Gradle superato; al collaudo Android cumulativo eseguire la
+  regressione con fixture, tocchi singoli e rapidi, Indietro, trasporto,
+  riproduzione e visibilità, TalkBack IT/EN e layout a 360 dp/font 200% e con rail.
+
 Criterio di uscita: player riconoscibile come reinterpretazione TPS-L2, utilizzabile e collegato alle funzioni reali.
 
 Incremento 2026-10-15: **T01–T05 implementati e verificati; T06 parziale**. Player come rotta globale aperta dalla mini-bar: materiali blu/argento/arancio, cassetta e copertina privata ingrandibile, bobine guidate da `isPlaying`, trasporto/seek/volume STREAM_MUSIC/shuffle/repeat/coda/timer/suggerimenti sul bridge W05. Pressione prolungata con target cumulativo e cancellazione al cambio occorrenza; STOP è pausa senza perdita della posizione. Preferenze aptica on/clic off, rispettati i toggle Android; movimento ridotto osservato dal sistema. Etichetta album per ID comune, playlist per provenienza omogenea, altrimenti Mixtape. Riproduzione playlist dal dettaglio in sola lettura, ordine/copie preservati e indisponibilità esplicita se indice incompleto. **Room v6**, migrazione 5→6 con origine per occorrenza persistita.

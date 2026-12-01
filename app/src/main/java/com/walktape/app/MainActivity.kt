@@ -183,7 +183,12 @@ private fun WalkTapeShell(widthSizeClass: WindowWidthSizeClass) {
             Column {
                 // The player route replaces the mini bar with the full TPS-L2 chassis.
                 if (currentRoute != Routes.PLAYER) {
-                    PlaybackControls(onOpenPlayer = { navController.navigate(Routes.PLAYER) })
+                    PlaybackControls(onOpenPlayer = {
+                        // The bar may still receive a tap before it leaves composition.
+                        if (navController.currentDestination?.route != Routes.PLAYER) {
+                            navController.navigate(Routes.PLAYER)
+                        }
+                    })
                 }
                 if (showBottomBar && currentRoute !in setOf(Routes.DIAGNOSTICS, Routes.BACKUP, Routes.UPDATE)) {
                     NavigationBar {

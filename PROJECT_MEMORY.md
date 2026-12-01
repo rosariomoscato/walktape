@@ -2,7 +2,23 @@
 
 Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — UX02-T02, collegamenti artista e album (#19)
+## Corrente — UX02-T03, mini-player tappabile (#20)
+
+- Implementazione manuale OpenCode da `origin/main` `b333a8d` (merge #18, #21 e #23).
+  Titolo/artista e freccia condividono la rotta player; la destinazione corrente
+  impedisce una seconda apertura prima che la barra scompaia. L'area usa il testo
+  dell'azione IT/EN esistente e mantiene i metadati leggibili.
+- Gate debug e APK di test compilati; 207 test JVM superati, 2 opt-in saltati;
+  lint con 0 errori e 53 avvisi. Regressione strumentata compilata, da eseguire
+  nel collaudo cumulativo.
+- Prossima azione dopo il merge del proprietario: sulla build cumulativa delle
+  quattro modifiche eseguire il caso MockWebServer di `LibraryNavigationTest` su
+  installazione pulita. Provare tocchi su titolo e artista, tocchi rapidi
+  alternati con la freccia, play/pausa, coda e posizione conservate all'apertura,
+  Indietro, trasporto separato, visibilità, TalkBack e layout IT/EN a 360 dp/font
+  200% e con rail. #20 resta aperta con `factory:hold`.
+
+## Precedente — UX02-T02, collegamenti artista e album (#19, PR #23 unita)
 
 - Implementazione manuale OpenCode da `origin/main` `28488f6` (merge #18 e #21).
   Rotte esistenti, link separati da play, selezione e preferiti; i link della coda
@@ -15,7 +31,7 @@ Ultimo aggiornamento: 2026-12-01.
   `LibraryNavigationTest` su installazione pulita. Provare cambio profilo su una
   destinazione aperta, Indietro verso dettaglio/coda/ricerca, selezione e preferiti,
   TalkBack e layout IT/EN a 360 dp/font 200%. Issue aperta con `factory:hold`;
-  merge della PR riservato al proprietario.
+  PR #23 unita in `b333a8d` con CI verde.
 
 ## Precedente — UX01-B01, album omonimi in «Riproduci artista» (#16, PR #21 unita)
 
