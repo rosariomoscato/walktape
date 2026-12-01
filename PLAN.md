@@ -442,3 +442,15 @@ L'AVD dedicato non ha completato l'avvio.
   Regressione SQL su host e gate Gradle superati; resta da eseguire
   `ArtistAlbumSongsTest` e da controllare la coda normale e casuale con fixture
   nella build Android cumulativa al termine degli interventi.
+
+## Release UX02 — v0.2.2 (autorizzata 2026-12-01)
+
+- [x] REL-UX02-T01 — Verificare base e riscontro, congelare il solo incremento di versione.
+  *(base `acab8d8`, sorgente `443214b`, 0.2.2/code 6; collaudi #16/#17/#19/#20 aperti)*
+- [x] REL-UX02-T02 — Aprire la PR di versione e verificare CI debug, build/lint release,
+  APK universale, firma stabile e checksum. *(PR #25; CI debug verde sul primo
+  head, build/lint release e candidato firmato verificati)*
+- [ ] REL-UX02-T03 — Dopo merge del proprietario e via del PM sul commit integrato,
+  verificare il diff rispetto alla base, taggare e verificare APK firmato e checksum
+  riscaricati dalla bozza.
+- [ ] REL-UX02-T04 — Pubblicare come latest stabile e verificare API e asset anonimi.
