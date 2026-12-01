@@ -83,7 +83,9 @@ fun LibraryScreen(
     val progress by viewModel.syncProgress.collectAsStateWithLifecycle()
     val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
     val tab by viewModel.tab.collectAsStateWithLifecycle()
-    val query by viewModel.query.collectAsStateWithLifecycle()
+    val browseInput by viewModel.browseInput.collectAsStateWithLifecycle()
+    val input = browseInput.takeIf { it.profileId == profile?.id }
+    val query = input?.filter?.query.orEmpty()
     val sorts by viewModel.sorts.collectAsStateWithLifecycle()
     val items = viewModel.pager.collectAsLazyPagingItems()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
@@ -93,7 +95,6 @@ fun LibraryScreen(
     val playlistError by viewModel.playlistError.collectAsStateWithLifecycle()
     val downloadBusy by viewModel.downloadBusy.collectAsStateWithLifecycle()
     val favoriteError by viewModel.favoriteError.collectAsStateWithLifecycle()
-    val filter by viewModel.filter.collectAsStateWithLifecycle()
     var addDialogOpen by remember { mutableStateOf(false) }
     var pendingOpen by remember(profile?.id) { mutableStateOf(false) }
 
@@ -134,7 +135,7 @@ fun LibraryScreen(
                     sort = sorts[tab] ?: tab.defaultSort,
                     onSort = { viewModel.setSort(tab, it) },
                 )
-                if (tab != LibraryTab.HOME) LibraryFilters(viewModel)
+                if (tab != LibraryTab.HOME && input != null) LibraryFilters(viewModel, input.filter)
                 ScrollableTabRow(selectedTabIndex = LibraryTab.entries.indexOf(tab), edgePadding = 16.dp,
                     modifier = Modifier.testTag("library-tabs")) {
                     LibraryTab.entries.forEach { entry ->
@@ -186,14 +187,15 @@ fun LibraryScreen(
                         }
                     }
                 }
-                if (tab != LibraryTab.HOME && items.itemCount == 0 && items.loadState.refresh is LoadState.NotLoading) {
+                if (tab != LibraryTab.HOME && tab != LibraryTab.SEARCH &&
+                    items.itemCount == 0 && items.loadState.refresh is LoadState.NotLoading) {
                     Text(stringResource(R.string.library_no_results), modifier = Modifier.padding(16.dp))
                 }
                 // UX01-T01: a song tapped in "Tutti" can be gone from the index between the search
                 // and the tap; the shared queue error is shown here because this tab has no selection panel.
                 if (tab == LibraryTab.SEARCH && queueError) Text(stringResource(R.string.selection_queue_unavailable),
                     color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
-                key(profile?.id, tab, query, sorts[tab], filter) {
+                key(profile?.id, tab, query, sorts[tab], input?.filter) {
                     when (tab) {
                         LibraryTab.HOME -> HomeSections(viewModel, onOpenAlbum, onOpenArtist, onOpenPlaylist)
                         LibraryTab.ALBUMS -> AlbumItems(items, viewModel, onOpenAlbum)
@@ -201,8 +203,22 @@ fun LibraryScreen(
                         LibraryTab.SONGS -> SongItems(items, viewModel)
                         LibraryTab.GENRES -> GenreItems(items, profile!!.id, onOpenGenre)
                         LibraryTab.PLAYLISTS -> PlaylistItems(items, profile!!.id, viewModel, onOpenPlaylist)
-                        LibraryTab.SEARCH -> SearchItems(items, profile!!.id, onOpenAlbum, onOpenArtist, onOpenGenre, onOpenPlaylist,
-                            viewModel::playNowResult)
+                        LibraryTab.SEARCH -> if (input != null) {
+                            key(input) {
+                                val search = remember(viewModel, input) { viewModel.search(input) }
+                                SearchItems(search.collectAsLazyPagingItems(), input, viewModel::setSearchKind) { result ->
+                                    if (viewModel.isCurrentSearch(input)) {
+                                        when (result.kind) {
+                                            "ARTIST" -> onOpenArtist(result.id)
+                                            "ALBUM" -> onOpenAlbum(result.id)
+                                            "SONG" -> viewModel.playNowResult(result.profileId, result.id)
+                                            "GENRE" -> onOpenGenre(result.title)
+                                            "PLAYLIST" -> onOpenPlaylist(result.id)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

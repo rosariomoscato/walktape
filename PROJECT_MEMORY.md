@@ -1,8 +1,26 @@
 # WalkTape — memoria di progetto
 
-Ultimo aggiornamento: 2026-12-01 (v0.2.1/code 5 pubblicata come latest stabile).
+Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — v0.2.1 pubblicata
+## Corrente — UX02-T01, ricerca raggruppata (#17)
+
+- Implementazione manuale su feature branch basato sul `main` remoto `8cdf162`.
+  Solo Libreria → Tutti: anteprime da 10 per tipo, chip paginati, debounce 300 ms,
+  filtro Unicode per token AND. Le letture sono ordinate per titolo/ID e circoscritte
+  al profilo. I cursori dei candidati vengono letti fuori dal main thread; senza
+  indice normalizzato, una query rara può attraversare tutti i candidati.
+- Gate debug e APK di test compilati; 205 test JVM passati, 2 opt-in saltati;
+  lint 0 errori. SQLite sull'host: 40 casi su fixture da 10.000 brani più
+  un secondo profilo. Dettagli nel WORKLOG.
+- Il task resta aperto per le prove Android non eseguite. Prossima azione: su un
+  AVD di test già stabile, eseguire i due metodi `phoneSearch…` di
+  `BrowseInstrumentedTest` e il caso con `MockWebServer` di `LibraryNavigationTest`
+  su installazione pulita; verificare cambio profilo durante la ricerca, dettagli
+  delle quattro categorie, TalkBack e layout a 360 dp/font 200% in IT/EN.
+- La PR è destinata a `main`; il merge spetta al proprietario. La release
+  di riferimento resta v0.2.1/code 5.
+
+## Baseline pubblicata — v0.2.1
 
 - **REL-UX01-T01–T03 completati.** Il tag v0.2.1 punta a `e05be745d71b6b5625d2fc6b306e23f9e62f537c`.
   La base `2b91dd7c481fafc79ed961bad711d0b896e346c3` include tutti e sei i merge

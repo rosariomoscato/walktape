@@ -20,7 +20,9 @@ import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.library.BrowseKind
 import com.walktape.app.core.library.BrowseQueries
 import com.walktape.app.core.library.LibraryFilter
+import com.walktape.app.core.library.LibrarySearch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +30,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -75,10 +79,8 @@ class LibraryViewModel : ViewModel() {
 
     private val mutableTab = MutableStateFlow(LibraryTab.HOME)
     val tab = mutableTab.asStateFlow()
-    private val mutableQuery = MutableStateFlow("")
-    val query = mutableQuery.asStateFlow()
-    private val mutableFilter = MutableStateFlow(LibraryFilter())
-    val filter = mutableFilter.asStateFlow()
+    private val mutableBrowseInput = MutableStateFlow(LibraryBrowseInput())
+    internal val browseInput = mutableBrowseInput.asStateFlow()
     val genres = activeProfile.flatMapLatest { profile ->
         profile?.let { database.browseDao().genreNames(it.id) } ?: flowOf(emptyList())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -162,15 +164,15 @@ class LibraryViewModel : ViewModel() {
      * the id, so the song is resolved against the current index first; a song that is no longer
      * there shows the existing "no longer available" message and starts nothing.
      */
-    fun playNowResult(songId: String) {
-        val profileId = activeProfile.value?.id ?: return
+    internal fun playNowResult(profileId: Long, songId: String) {
+        if (activeProfile.value?.id != profileId) return
         if (mutableQueueBusy.value) return
         mutableQueueBusy.value = true
         mutableQueueError.value = false
         viewModelScope.launch {
             try {
                 val song = database.libraryDao().songsByIds(profileId, listOf(songId)).firstOrNull()
-                if (activeProfile.value?.id != profileId) return@launch
+                if (database.profileDao().active()?.id != profileId || activeProfile.value?.id != profileId) return@launch
                 if (song == null) { mutableQueueError.value = true; return@launch }
                 Graph.playback.playNow(listOf(song))
             } finally { mutableQueueBusy.value = false }
@@ -352,25 +354,47 @@ class LibraryViewModel : ViewModel() {
         return ResolvedSelection(songs, complete && songs.isNotEmpty())
     }
 
-    val pager: Flow<PagingData<Any>> = combine(activeProfile, mutableTab, mutableQuery, mutableSorts, mutableFilter) { profile, tab, query, sorts, filter ->
-        LibraryRequest(profile?.id, tab, filter.copy(query = query), sorts[tab] ?: tab.defaultSort)
+    val pager: Flow<PagingData<Any>> = combine(activeProfile, mutableTab, mutableSorts, mutableBrowseInput) { profile, tab, sorts, input ->
+        LibraryRequest(profile?.id, tab, input.filter.takeIf { input.profileId == profile?.id } ?: LibraryFilter(),
+            sorts[tab] ?: tab.defaultSort)
     }.flatMapLatest { request ->
         val (profileId, tab, filter, sort) = request
         if (profileId == null) return@flatMapLatest flowOf(PagingData.empty<Any>())
         val dao = database.browseDao()
         when (tab) {
-            LibraryTab.HOME -> flowOf(PagingData.empty())
+            LibraryTab.HOME, LibraryTab.SEARCH -> flowOf(PagingData.empty())
             LibraryTab.ALBUMS -> paged { dao.albums(BrowseQueries.list(BrowseKind.ALBUM, profileId, filter, sort)) }
             LibraryTab.ARTISTS -> paged { dao.artists(BrowseQueries.list(BrowseKind.ARTIST, profileId, filter, sort)) }
             LibraryTab.SONGS -> paged { dao.songs(BrowseQueries.list(BrowseKind.SONG, profileId, filter, sort)) }
             LibraryTab.GENRES -> paged { dao.genres(BrowseQueries.list(BrowseKind.GENRE, profileId, filter, sort)) }
             LibraryTab.PLAYLISTS -> paged { dao.playlists(BrowseQueries.list(BrowseKind.PLAYLIST, profileId, filter, sort)) }
-            LibraryTab.SEARCH -> paged { dao.search(BrowseQueries.search(profileId, filter)) }
         }
     }.cachedIn(viewModelScope)
 
+    // Collected inside a Compose key for this exact input. A new input immediately drops the
+    // previous presenter (including during the debounce), instead of reusing its snapshot.
+    internal fun search(input: LibraryBrowseInput) = flow {
+        val profileId = requireNotNull(input.profileId)
+        if (input.filter.query.isBlank()) {
+            emitAll(Pager(libraryPagingConfig) {
+                database.browseDao().search(BrowseQueries.search(profileId, input.filter))
+            }.flow)
+        } else {
+            delay(300)
+            val search = LibrarySearch(database, profileId, input.filter)
+            emitAll(database.invalidationTracker.createFlow(
+                "artist", "album", "song", "genre", "playlist", "playlist_entry", "local_audio",
+            ).flatMapLatest {
+                Pager(libraryPagingConfig) { search.source(input.kind) }.flow
+            })
+        }
+    }
+
+    internal fun isCurrentSearch(input: LibraryBrowseInput): Boolean =
+        tab.value == LibraryTab.SEARCH && input == browseInput.value && input.profileId == activeProfile.value?.id
+
     private fun <T : Any> paged(source: () -> PagingSource<Int, T>): Flow<PagingData<Any>> {
-        return Pager(PagingConfig(pageSize = 80, initialLoadSize = 160, enablePlaceholders = false)) {
+        return Pager(libraryPagingConfig) {
             source()
         }.flow.map { paging -> paging.map { it as Any } }
     }
@@ -378,12 +402,21 @@ class LibraryViewModel : ViewModel() {
     fun setTab(tab: LibraryTab) { clearSelection(); mutableTab.value = tab }
     fun setQuery(query: String) {
         clearSelection()
-        mutableQuery.value = query
+        val input = mutableBrowseInput.value
+        mutableBrowseInput.value = input.copy(
+            filter = input.filter.copy(query = query),
+            kind = input.kind.takeUnless { query.isBlank() },
+        )
         if (query.isNotBlank() && mutableTab.value == LibraryTab.HOME) mutableTab.value = LibraryTab.SEARCH
     }
     fun setFilter(genre: String?, year: Int?, offlineOnly: Boolean) {
         clearSelection()
-        mutableFilter.value = LibraryFilter(genre = genre, year = year, offlineOnly = offlineOnly)
+        val input = mutableBrowseInput.value
+        mutableBrowseInput.value = input.copy(filter = LibraryFilter(input.filter.query, genre, year, offlineOnly))
+    }
+    internal fun setSearchKind(kind: BrowseKind?) {
+        clearSelection()
+        mutableBrowseInput.value = mutableBrowseInput.value.copy(kind = kind)
     }
     fun setSort(tab: LibraryTab, sort: String) {
         mutableSorts.value = mutableSorts.value + (tab to sort)
@@ -406,8 +439,7 @@ class LibraryViewModel : ViewModel() {
             activeProfile.collect { profile ->
                 if (profile?.id != previous) {
                     clearSelection()
-                    mutableFilter.value = LibraryFilter()
-                    mutableQuery.value = ""
+                    mutableBrowseInput.value = LibraryBrowseInput(profileId = profile?.id)
                     syncEngine.cancel()
                     previous = profile?.id
                 }
@@ -434,6 +466,14 @@ class LibraryViewModel : ViewModel() {
         }
     }
 }
+
+private val libraryPagingConfig = PagingConfig(pageSize = 80, initialLoadSize = 160, enablePlaceholders = false)
+
+internal data class LibraryBrowseInput(
+    val profileId: Long? = null,
+    val filter: LibraryFilter = LibraryFilter(),
+    val kind: BrowseKind? = null,
+)
 
 private data class LibraryRequest(val profileId: Long?, val tab: LibraryTab, val filter: LibraryFilter, val sort: String)
 

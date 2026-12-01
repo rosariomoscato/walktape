@@ -2714,3 +2714,42 @@ Task: REL-UX01-T01–T03.
 - **Documentazione** — README, SPEC (solo riferimento pubblico), guide
   installazione, updater, firma e release notes, piano e memoria aggiornati in
   un commit documentale separato dal tag.
+
+## 2026-12-01 — Ricerca raggruppata in Tutti
+
+Task: UX02-T01 ([#17](https://github.com/rosariomoscato/walktape/issues/17)).
+
+- **Base e perimetro** — worktree isolato inizialmente pulito su `d3ffc65`, poi
+  riallineato a `origin/main` `8cdf16217f5fcd9670595fecd8fa6f63e8c82784` (merge
+  della Vision #1, unico diff della base). Intervento manuale; `factory:hold` mantenuto.
+- **Implementazione** — `BrowseQueries.kt` condivide i filtri parametrizzati esistenti.
+  La prova SQLite conferma i limiti Unicode di `NOCASE`, `LIKE` e `lower()`.
+  `LibrarySearch.kt` legge il cursore ordinato per titolo/ID su `Dispatchers.IO`,
+  applica case folding ICU, decomposizione Unicode e rimozione dei segni combinanti,
+  poi verifica tutti i token nei campi già ricercabili. La query testuale non entra
+  nell'SQL. Le anteprime restituiscono fino a dieci risultati per tipo, le viste
+  singole restituiscono pagine e il cursore può attraversare tutti i candidati
+  quando i match sono rari. Nessuna modifica a Room 13, dipendenze o Android Auto.
+- **Interfaccia** — `LibraryViewModel.kt`, `LibraryScreen.kt`, `BrowseComponents.kt`:
+  campo immediato, debounce da 300 ms, risultati associati a profilo/query/filtri/tipo.
+  Sezioni non vuote con titoli accessibili, chip Material3 da almeno 48 dp e stringhe
+  IT/EN esistenti. Il tocco su un brano continua a usare Riproduci ora; gli altri tipi
+  mantengono le rispettive destinazioni. La cancellazione ripristina la lista senza query.
+- **Fixture** — Sullo SQLite dell'host, le query generate da `BrowseQueries.kt`
+  hanno passato 40 combinazioni di tipo e filtri su 10.000 brani più 10 di un
+  secondo profilo: equivalenza ai filtri precedenti, ordinamento a parità di titolo,
+  offset, isolamento e argomenti letterali. Questo test misura solo SQL sull'host.
+  Aggiunti `SearchCandidatesTest`, i casi Room/ICU su 10.000 brani e sui filtri in
+  `BrowseInstrumentedTest`, e la regressione di tocco, query e cancellazione in
+  `LibraryNavigationTest` con audio di prova su MockWebServer.
+- **Gate finale** — `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+  :app:assembleDebugAndroidTest`, con JBR e Kotlin in-process: `BUILD SUCCESSFUL`
+  in 10m45s. JVM: 205 passati, 2 opt-in Navidrome saltati. Lint: 0 errori,
+  53 avvisi, nessuno nei file modificati. Verificata anche la presenza delle sei
+  etichette IT/EN. Al primo tentativo la compilazione di androidTest ha rilevato
+  che il DB Room non può essere chiuso con `use`; le fixture sono passate a
+  `try/finally` prima del gate finale.
+- **Residui** — Nessun AVD di test già avviato (`adb devices` vuoto); non eseguiti i test
+  strumentati, il collaudo del cambio profilo durante la ricerca, i quattro tocchi
+  di dettaglio o la prova UI/TalkBack a 360 dp/font 200% in IT/EN. Nessun telefono o
+  Navidrome di proprietà utilizzato. UX02-T01 rimane aperto fino al collaudo Android.
