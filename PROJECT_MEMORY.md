@@ -2,7 +2,22 @@
 
 Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — UX02-T01, ricerca raggruppata (#17)
+## Corrente — UX01-B01, album omonimi in «Riproduci artista» (#16)
+
+- Implementazione manuale su feature branch da `origin/main` `7d30c68` (PR #18
+  unita). `LibraryDao.artistAlbumSongs` mantiene anno e titolo, poi ordina per
+  ID album prima di disco/traccia e per ID brano in caso di parità. La query
+  Android Auto `artistSongs` è invariata. L'issue resta `factory:hold`.
+- La fixture SQLite su host riproduce l'intercalamento sulla base e verifica
+  ordine e isolamento dopo la correzione. Gate debug e APK di test compilati;
+  205 test JVM superati, 2 opt-in saltati, lint con 0 errori. Esteso
+  `ArtistAlbumSongsTest`.
+- Prossima azione per UX01-B01: sulla build cumulativa dopo gli interventi
+  eseguire `ArtistAlbumSongsTest` e verificare con fixture la coda prodotta da
+  «Riproduci artista» e «Riproduci a caso». PR verso `main` lasciata aperta per
+  la verifica Android; nessun esito su dispositivo o emulatore in questo incremento.
+
+## Precedente — UX02-T01, ricerca raggruppata (#17, PR #18 unita)
 
 - Implementazione manuale su feature branch basato sul `main` remoto `8cdf162`.
   Solo Libreria → Tutti: anteprime da 10 per tipo, chip paginati, debounce 300 ms,
@@ -17,8 +32,8 @@ Ultimo aggiornamento: 2026-12-01.
   `BrowseInstrumentedTest` e il caso con `MockWebServer` di `LibraryNavigationTest`
   su installazione pulita; verificare cambio profilo durante la ricerca, dettagli
   delle quattro categorie, TalkBack e layout a 360 dp/font 200% in IT/EN.
-- La PR è destinata a `main`; il merge spetta al proprietario. La release
-  di riferimento resta v0.2.1/code 5.
+- La PR #18 è stata unita in `7d30c68`. Il collaudo Android di UX02-T01 rientra
+  nella verifica cumulativa. La release di riferimento resta v0.2.1/code 5.
 
 ## Baseline pubblicata — v0.2.1
 

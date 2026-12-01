@@ -2753,3 +2753,32 @@ Task: UX02-T01 ([#17](https://github.com/rosariomoscato/walktape/issues/17)).
   strumentati, il collaudo del cambio profilo durante la ricerca, i quattro tocchi
   di dettaglio o la prova UI/TalkBack a 360 dp/font 200% in IT/EN. Nessun telefono o
   Navidrome di proprietà utilizzato. UX02-T01 rimane aperto fino al collaudo Android.
+
+## 2026-12-01 — Album omonimi contigui in «Riproduci artista»
+
+Task: UX01-B01 ([#16](https://github.com/rosariomoscato/walktape/issues/16)).
+
+- **Base** — Worktree pulito su `7d30c68`, verificato sul `main` remoto e
+  come commit di merge della PR #18. Intervento manuale in OpenCode; issue
+  `factory:hold`.
+- **Riproduzione e verifica locale** — SQLite in memoria: prima della patch
+  `artistAlbumSongs` restituiva `a1,b1,a2,b2` su due album omonimi dello stesso
+  anno. Sullo schema Room 13 esportato, la fixture estesa ha riprodotto il
+  difetto sulla query di base e confermato dopo la patch contiguità, disco/traccia,
+  spareggio e stesso insieme di brani, con inserimento diretto e inverso,
+  controllo del secondo profilo e del risultato vuoto.
+- **Modifiche** — In `LibraryDao.kt` il solo `ORDER BY` di `artistAlbumSongs`
+  aggiunge l'ID album dopo anno/titolo (anno nullo in coda, titolo `NOCASE`) e
+  l'ID brano dopo disco/traccia. `ArtistAlbumSongsTest.kt` estende la regressione
+  Room con album omonimi multidisco, tracce a pari posizione e isolamento per
+  profilo/artista. Schema, dipendenze, player, shuffle e query Auto invariati.
+- **Gate Gradle** — Primo avvio interrotto dal timeout di sessione dopo 120 s.
+  Il secondo ha completato `assembleDebug` e `testDebugUnitTest` (205 superati,
+  2 opt-in saltati); timeout a 20 minuti durante lint e packaging del test APK,
+  dopo la compilazione dei sorgenti strumentati. Rilancio incrementale con tutti
+  e quattro i task (`assembleDebug`, `testDebugUnitTest`, `lintDebug`,
+  `assembleDebugAndroidTest`): `BUILD SUCCESSFUL` in 9m40s. Lint: 0 errori e
+  53 avvisi, nessuno nei file modificati.
+- **Collaudo aperto** — Suite strumentate e verifica della coda normale e casuale
+  differite alla build Android cumulativa. Nessun dispositivo, AVD, server utente
+  o credenziale di test utilizzato.

@@ -33,6 +33,7 @@ class ArtistAlbumSongsTest {
             dao.upsertAlbums(listOf(
                 album.copy(id = "unknown", name = "Aardvark", year = null),
                 album.copy(id = "new", name = "Aardvark", year = 2005),
+                album.copy(id = "zeta-copy"),
                 album,
                 album.copy(id = "alpha", name = "alpha"),
                 album.copy(id = "early", name = "Zulu", year = 1990),
@@ -44,8 +45,12 @@ class ArtistAlbumSongsTest {
             dao.upsertSongs(listOf(
                 first.copy(id = "unknown", albumId = "unknown"),
                 first.copy(id = "new", albumId = "new"),
+                first.copy(id = "copy-disc-two", albumId = "zeta-copy", discNumber = 2),
+                first.copy(id = "copy-track-two", albumId = "zeta-copy", track = 2),
+                first.copy(id = "copy-first", albumId = "zeta-copy"),
                 first.copy(id = "disc-two", discNumber = 2),
                 first.copy(id = "track-two", track = 2),
+                first.copy(id = "first-tie"),
                 first,
                 first.copy(id = "alpha", albumId = "alpha"),
                 first.copy(id = "early", albumId = "early"),
@@ -54,8 +59,16 @@ class ArtistAlbumSongsTest {
                 first.copy(id = "without-local-album", albumId = "foreign-only"),
             ))
 
-            assertEquals(listOf("early", "alpha", "first", "track-two", "disc-two", "new", "unknown"),
-                dao.artistAlbumSongs(1, "artist").map { it.id })
+            assertEquals(
+                listOf(
+                    "early", "alpha",
+                    "first", "first-tie", "track-two", "disc-two",
+                    "copy-first", "copy-track-two", "copy-disc-two",
+                    "new", "unknown",
+                ),
+                dao.artistAlbumSongs(1, "artist").map { it.id },
+            )
+            assertEquals(listOf("other-profile"), dao.artistAlbumSongs(2, "artist").map { it.id })
             assertTrue(dao.observeArtistHasSongs(1, "artist").first())
             assertFalse(dao.observeArtistHasSongs(1, "empty").first())
             assertTrue(dao.artistAlbumSongs(1, "empty").isEmpty())

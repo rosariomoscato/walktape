@@ -427,3 +427,11 @@ checklist B04 o chiusura dei residui precedenti. Release scelta0.2.0/code4, Room
 Sul telefono sono stati confermati l'aggiornamento da v0.2.0 e UX01-T03.
 Gli altri percorsi UX01 e l'updater in-app sul telefono restano da verificare.
 L'AVD dedicato non ha completato l'avvio.
+
+## UX01 — Correzioni prima del collaudo cumulativo
+
+- [ ] UX01-B01 ([#16](https://github.com/rosariomoscato/walktape/issues/16)) —
+  mantenere contigue le tracce di album omonimi in «Riproduci artista».
+  Regressione SQL su host e gate Gradle superati; resta da eseguire
+  `ArtistAlbumSongsTest` e da controllare la coda normale e casuale con fixture
+  nella build Android cumulativa al termine degli interventi.
