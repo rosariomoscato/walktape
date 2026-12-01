@@ -1,5 +1,24 @@
 # WalkTape — note di rilascio
 
+## v0.2.1
+
+APK universal `walktape-universal-0.2.1.apk`, Android 8.0 o successivo,
+`com.walktape.app`, versionCode 5 e firma stabile. Room 13. [Release e checksum](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1).
+
+- **Ricerca · Tutti** — Riproduzione al tocco di un brano nei risultati (#11).
+- **Generi** — Riproduzione al tocco di un brano nella pagina del genere (#10).
+- **Panoramica · Brani preferiti** — Il titolo avvia il brano conservando la coda. Il cuore è indipendente (#13).
+- **Tutti i preferiti** — Comandi per avviare l'intero elenco, in ordine o mescolato (#14).
+- **Artisti** — Riproduzione dei brani direttamente dalla pagina artista, in ordine o mescolati (#9).
+- **Cronologia ascolti** — Riascolto al tocco per i brani ancora in libreria (#8).
+
+L'utente ha confermato sul telefono l'aggiornamento dalla v0.2.0 e il collaudo
+di Panoramica → Brani preferiti (titolo, cuore indipendente e coda preservata).
+Gli altri percorsi sul telefono restano da verificare. L'AVD dedicato si è
+fermato prima dell'installazione. Build release riuscita, 204 test JVM passati,
+2 opt-in saltati e lint con 0 errori e 53 avvisi. I download pubblici coincidono
+con gli asset verificati in bozza. [Sorgente, firma e checksum](RELEASING.md#artefatto-v021).
+
 ## v0.2.0
 
 Tre modelli del lettore — Android 8.0+ (API26), Navidrome.

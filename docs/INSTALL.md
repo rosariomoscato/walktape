@@ -4,12 +4,12 @@ Come installare WalkTape e collegarlo al proprio server Navidrome.
 
 ## 1. Installare l'APK
 
-Versione pubblica: **[v0.2.0](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.0)**,
-`versionCode 4`, Android 8.0+; APK universal firmato.
+La versione pubblica **[v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1)**
+(`versionCode 5`) è un APK universal firmato per Android 8.0 o successivo.
 
-1. Scarica [walktape-universal-0.2.0.apk](https://github.com/rosariomoscato/walktape/releases/download/v0.2.0/walktape-universal-0.2.0.apk).
+1. Scarica [walktape-universal-0.2.1.apk](https://github.com/rosariomoscato/walktape/releases/download/v0.2.1/walktape-universal-0.2.1.apk).
    L'hash per verificarne l'integrità è in
-   [SHA256SUMS.txt](https://github.com/rosariomoscato/walktape/releases/download/v0.2.0/SHA256SUMS.txt).
+   [SHA256SUMS.txt](https://github.com/rosariomoscato/walktape/releases/download/v0.2.1/SHA256SUMS.txt).
 2. Aprilo sul telefono ("Scarica" completata → tocca il file, o da File manager).
 3. Android può chiedere il permesso di installare app sconosciute per il browser o
    gestore file che apre l'APK. Per gli aggiornamenti avviati dentro WalkTape, invece,
@@ -20,14 +20,11 @@ Versione pubblica: **[v0.2.0](https://github.com/rosariomoscato/walktape/release
 dall'app: vedi [UPDATES.md](UPDATES.md)). Una build con firma diversa richiede la
 disinstallazione: i dati dell'app andrebbero persi, la musica sul server no.
 
-### Da v0.1.0, v0.1.1 o dalla build di sviluppo B04
+### Da una versione ufficiale precedente
 
-La v0.2.0 incrementa versione e codice rispetto alle precedenti, inclusa la build B04
-denominata0.1.1/code3. Il controllo in-app offre l'aggiornamento normale (versionName e versionCode
-crescenti, stessa firma): Impostazioni → **Aggiornamenti app** → Controlla aggiornamenti.
-In alternativa installa manualmente l'APK pubblico sopra quello attuale, senza
-disinstallare: la firma di progetto è stata mantenuta. Le versioni future incrementeranno
-sia versionName sia versionCode.
+La v0.2.1 mantiene la firma delle release precedenti e incrementa versionName e
+versionCode. Usa Impostazioni → **Aggiornamenti app** → Controlla aggiornamenti,
+oppure installa manualmente l'APK sopra la versione attuale.
 
 ## 2. Rendere Navidrome raggiungibile
 

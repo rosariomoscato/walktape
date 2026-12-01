@@ -2688,3 +2688,29 @@ Task: UX01-T04
   TalkBack e layout a 360 dp con font al 200%.
 - **Prossimo passo** — Revisione della PR della #5 verso `main` e collaudo
   Android su ambiente di test. Il merge spetta al proprietario.
+
+## 2026-12-01 — Pubblicazione WalkTape v0.2.1
+
+Task: REL-UX01-T01–T03.
+
+- **Collaudo** — L'utente ha confermato l'aggiornamento da v0.2.0 sul telefono
+  e UX01-T03 in Panoramica → Brani preferiti (titolo, cuore indipendente,
+  coda preservata). Gli altri percorsi sul telefono e l'updater in-app restano
+  da collaudare. L'AVD isolato si è fermato prima dell'installazione.
+- **Sorgente e APK** — Autorizzata la pubblicazione degli stessi byte provati.
+  Diff verificato da `2b91dd7c481fafc79ed961bad711d0b896e346c3`, solo
+  `app/build.gradle.kts` (0.2.1/code 5). Push ordinario del commit
+  `e05be745d71b6b5625d2fc6b306e23f9e62f537c` su main e tag annotato
+  `v0.2.1` sullo stesso commit. L'APK contiene `NO_VALID_GIT_FOUND` come
+  metadato VCS. Il legame è documentato con base, diff e digest.
+- **Verifiche** — Build release del candidato riuscita con 204 JVM passati,
+  2 opt-in saltati, lint 0 errori e 53 avvisi. Firma V2 identica alla v0.2.0,
+  package `com.walktape.app`, variante non debuggable, quattro ABI e API 26
+  minima verificati. APK e `SHA256SUMS.txt` riscaricati dalla bozza con hash
+  uguali agli originali. Il 2026-12-01 alle 08:45:13 UTC la release è diventata
+  latest stabile. Verifica anonima HTTP 200 della pagina, dell'API latest e
+  dei due asset. SHA-256 APK pubblico
+  `f2f4a9ded79c1f99bde78b8fc105d90336f10de5b9b957d65f82e254207f288e`.
+- **Documentazione** — README, SPEC (solo riferimento pubblico), guide
+  installazione, updater, firma e release notes, piano e memoria aggiornati in
+  un commit documentale separato dal tag.

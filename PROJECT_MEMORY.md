@@ -1,8 +1,24 @@
 # WalkTape — memoria di progetto
 
-Ultimo aggiornamento: 2026-10-18 (v0.2.0/code4 pubblicata latest, sorgenti/tag e download pubblico verificati; Room13 invariato, collaudi puntuali hardware/Auto ancora aperti).
+Ultimo aggiornamento: 2026-12-01 (v0.2.1/code 5 pubblicata come latest stabile).
 
-## Corrente — v0.2.0 pubblicata, incremento B04 distribuito
+## Corrente — v0.2.1 pubblicata
+
+- **REL-UX01-T01–T03 completati.** Il tag v0.2.1 punta a `e05be745d71b6b5625d2fc6b306e23f9e62f537c`.
+  La base `2b91dd7c481fafc79ed961bad711d0b896e346c3` include tutti e sei i merge
+  UX01. Il commit di release modifica solo versionName e versionCode.
+- L'APK firmato è esattamente il candidato collaudato. SHA-256
+  `f2f4a9ded79c1f99bde78b8fc105d90336f10de5b9b957d65f82e254207f288e`.
+  Il VCS incorporato riporta `NO_VALID_GIT_FOUND`. Il legame con la sorgente
+  è dato dal diff di versione verificato. [Release v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1).
+- API latest, APK e checksum verificati senza autenticazione. Build release
+  con 204 JVM passati, 2 opt-in saltati, lint 0 errori e 53 avvisi.
+- Col telefono l'utente ha confermato l'upgrade da v0.2.0 e Panoramica →
+  Brani preferiti (titolo, cuore indipendente, coda preservata). L'AVD non
+  ha terminato l'avvio. Prossima verifica su telefono: updater in-app e altri
+  cinque percorsi UX01. Restano aperti i collaudi hardware e Android Auto.
+
+## Storico — v0.2.0 pubblicata, incremento B04 distribuito
 
 - Utente: «Funziona bene, quindi direi di fare commit, push, aggiornare il numero di
   versione, rendere disponibile l'apk, fare tutto quello che c'è da fare». Autorizzati

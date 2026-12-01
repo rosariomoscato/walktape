@@ -8,8 +8,8 @@ Player Android nativo per [Navidrome](https://www.navidrome.org), con un'identit
 
 Open source (licenza MIT), nessuna pubblicità, nessuna telemetria, nessun account aggiuntivo: la tua musica resta sul tuo server.
 
-**Versione corrente: [v0.2.0](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.0)**
-— [Scarica APK universal](https://github.com/rosariomoscato/walktape/releases/download/v0.2.0/walktape-universal-0.2.0.apk)
+**Versione corrente: [v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1)**
+— [Scarica APK universal](https://github.com/rosariomoscato/walktape/releases/download/v0.2.1/walktape-universal-0.2.1.apk)
 · [Novità e verifiche](docs/RELEASE_NOTES.md)
 
 ## Cos'è
@@ -44,7 +44,7 @@ WalkTape riproduce la libreria del tuo server Navidrome sul telefono (e in Andro
 WalkTape non è su Google Play. L'APK firmato è distribuito tramite
 [GitHub Releases](https://github.com/rosariomoscato/walktape/releases).
 
-1. Scarica `walktape-universal-0.2.0.apk` dalla release v0.2.0; il relativo hash è nel file `SHA256SUMS.txt` della stessa release.
+1. Scarica `walktape-universal-0.2.1.apk` dalla release v0.2.1. Il relativo hash è nel file `SHA256SUMS.txt` della stessa release.
 2. Aprilo sul telefono e conferma l'installazione (Android può chiedere il permesso di installare app sconosciute al browser o al gestore file usato).
 3. Al primo avvio: aggiungi il profilo con URL, utente e password Navidrome (o scansiona il QR generato da un altro dispositivo).
 
@@ -52,10 +52,9 @@ WalkTape non è su Google Play. L'APK firmato è distribuito tramite
 
 Guida dettagliata: [docs/INSTALL.md](docs/INSTALL.md).
 
-**Per chi usa già la v0.1.0, v0.1.1 o la build di test B04:** l'app offre l'aggiornamento
-in-app da Impostazioni → Aggiornamenti app (versione `0.2.0`, `versionCode 4`, stessa
-firma, installazione sopra quella esistente senza disinstallare). In alternativa,
-scarica l'APK e installalo manualmente.
+**Per chi usa già una versione ufficiale precedente**, l'app offre la v0.2.1
+(`versionCode 5`) da Impostazioni → Aggiornamenti app. Per un aggiornamento manuale,
+apri l'APK e installalo sopra la versione esistente.
 
 ## Limiti
 

@@ -6,18 +6,15 @@ Android chiede sempre conferma.
 
 ## Release correnti
 
-**[v0.2.0](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.0)**,
-`versionCode4`, asset `walktape-universal-0.2.0.apk` e `SHA256SUMS.txt`.
-Dalla v0.1.1 il percorso in-app è quello normale: nome versione e versionCode crescenti,
-offerta di aggiornamento, download verificato (checksum pubblicato + firma) e conferma
-dell'installer di sistema.
+La release stabile corrente è **[v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1)**
+(`versionCode 5`), con `walktape-universal-0.2.1.apk` e `SHA256SUMS.txt`.
+L'endpoint pubblico `/releases/latest` restituisce il tag e un unico APK universal.
+L'updater usa tag e nome dell'asset per offrire l'aggiornamento, poi verifica checksum,
+firma e codice versione prima della conferma nell'installer di sistema.
 
-Le precedenti **[v0.1.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.1.1)**
-(code3) e **[v0.1.0](https://github.com/rosariomoscato/walktape/releases/tag/v0.1.0)**
-(code2) restano disponibili. Anche la build di sviluppo B04 denominata0.1.1/code3
-riceve l'offerta0.2.0; basta il controllo in-app oppure l'installazione manuale
-dell'APK sopra quello esistente, senza disinstallare. Download/installer interattivi
-sul telefono restano prove distinte dalla disponibilità della release pubblica.
+Le release precedenti restano disponibili su [GitHub Releases](https://github.com/rosariomoscato/walktape/releases).
+L'utente ha confermato sul telefono l'aggiornamento dalla v0.2.0 con l'APK candidato,
+identico all'asset pubblico. Il percorso dell'updater sul telefono resta da verificare.
 
 ## Percorso
 

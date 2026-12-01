@@ -413,3 +413,13 @@ checklist B04 o chiusura dei residui precedenti. Release scelta0.2.0/code4, Room
 - [x] REL-B04-T02 — Aggiornare versione/note/documentazione e verificare build release, firma e checksum. *(release0.2.0/code4,0/46, firmaV2 stabile e metadato VCS del commit del tag)*
 - [x] REL-B04-T03 — Commit/push sorgenti, tag annotato e release con APK universal+SHA256SUMS. *(a02e728, v0.2.0 normale latest, due asset uploaded)*
 - [x] REL-B04-T04 — Verificare download pubblico/latest, aggiornare handoff e consegnare URL. *(download anonimiHTTP200 e hash/firma coincidenti; APIlatest0.2.0; note nel commit documentale di pubblicazione)*
+
+## Release UX01 — v0.2.1 (autorizzata 2026-12-01)
+
+- [x] REL-UX01-T01 — Verificare il candidato approvato e congelarne la sorgente con il solo diff di versione. *(0.2.1/code 5, firma stabile, sorgente e05be74, VCS interno NO_VALID_GIT_FOUND registrato)*
+- [x] REL-UX01-T02 — Pubblicare il tag sul commit di release e riscaricare APK e checksum dalla bozza. *(stessi byte del candidato collaudato)*
+- [x] REL-UX01-T03 — Pubblicare come latest stabile e verificare la pagina, l'API e i due asset senza autenticazione. *(HTTP 200 e digest coincidente)*
+
+Sul telefono sono stati confermati l'aggiornamento da v0.2.0 e UX01-T03.
+Gli altri percorsi UX01 e l'updater in-app sul telefono restano da verificare.
+L'AVD dedicato non ha completato l'avvio.

@@ -2,8 +2,8 @@
 
 Stato: approvata dall'utente nella conversazione iniziale. Trascrizione del perimetro, non attestazione di implementazione.
 
-Distribuzione di riferimento: [v0.2.0](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.0)
-(code4, Room13); [note e collaudi residui](docs/RELEASE_NOTES.md). Pubblicare il pacchetto non
+Distribuzione di riferimento: [v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1)
+(code5, Room13). [Note e collaudi residui](docs/RELEASE_NOTES.md). Pubblicare il pacchetto non
 equivale a dichiarare superata l'intera matrice hardware di questa specifica.
 
 ## Obiettivo e piattaforma

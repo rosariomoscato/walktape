@@ -1,5 +1,33 @@
 # WalkTape — firma e pubblicazione APK
 
+## Artefatto v0.2.1
+
+| Campo | Valore |
+| --- | --- |
+| Tag / commit sorgente | `v0.2.1` / `e05be745d71b6b5625d2fc6b306e23f9e62f537c` |
+| Base della build | `2b91dd7c481fafc79ed961bad711d0b896e346c3` più il solo incremento di versione |
+| Package / versione / code | `com.walktape.app` / `0.2.1` / `5` |
+| Asset / dimensione | `walktape-universal-0.2.1.apk` / 19.954.899 byte |
+| Tipo / Android minimo e target | release non debuggable / API 26 e 36 |
+| ABI | arm64-v8a, armeabi-v7a, x86, x86_64 |
+| SHA-256 APK | `f2f4a9ded79c1f99bde78b8fc105d90336f10de5b9b957d65f82e254207f288e` |
+| SHA-256 certificato | `60e9a71f990819c44b2a07a6fc9254925a0d87414c36495f85feb9ffde7b178c` |
+
+Il candidato approvato dopo il collaudo sul telefono è stato pubblicato byte per byte.
+Il diff del commit rispetto alla base coincide con quello della build e cambia
+esclusivamente `versionName` e `versionCode` in `app/build.gradle.kts`.
+Il metadato VCS interno, `META-INF/version-control-info.textproto`, riporta
+`NO_VALID_GIT_FOUND`. Per questa release il legame con la sorgente è documentato
+dal diff verificato e dallo SHA-256 dell'APK provato. Un rebuild avrebbe cambiato
+l'artefatto approvato.
+
+Build release riuscita, 204 test JVM passati e due test Navidrome opt-in saltati.
+Lint release con 0 errori e 53 avvisi. Firma V2, package, variante, versione e ABI
+verificati. APK e checksum riscaricati dalla bozza e verificati. La release è
+stabile latest dal 2026-12-01 08:45:13 UTC. Pagina, API latest, APK e checksum
+hanno risposto HTTP 200 senza autenticazione. Il digest pubblico è identico
+all'originale. [Release v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1).
+
 ## Artefatto v0.2.0
 
 | Campo | Valore |
@@ -135,9 +163,8 @@ il pacchetto creare una nuova versione.
 
 ## Versioni successive
 
-Incrementare **sia versionName sia versionCode** oltre0.2.0/code4. La build di sviluppo
-B04 denominata0.1.1/code3 riceve l'offerta0.2.0, con stessa firma e dati conservati,
-come descritto in [UPDATES.md](UPDATES.md).
+Incrementare **sia versionName sia versionCode** oltre 0.2.1/code 5 e mantenere il
+certificato delle release esistenti, come descritto in [UPDATES.md](UPDATES.md).
 Un nuovo nome versione con code non crescente verrebbe comunque rifiutato dal verifier.
 
 La pubblicazione non chiude i collaudi Auto/hardware residui: [note di rilascio](RELEASE_NOTES.md).
