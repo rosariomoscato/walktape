@@ -450,7 +450,9 @@ L'AVD dedicato non ha completato l'avvio.
 - [x] REL-UX02-T02 — Aprire la PR di versione e verificare CI debug, build/lint release,
   APK universale, firma stabile e checksum. *(PR #25; CI debug verde sul primo
   head, build/lint release e candidato firmato verificati)*
-- [ ] REL-UX02-T03 — Dopo merge del proprietario e via del PM sul commit integrato,
+- [x] REL-UX02-T03 — Dopo merge del proprietario e via del PM sul commit integrato,
   verificare il diff rispetto alla base, taggare e verificare APK firmato e checksum
-  riscaricati dalla bozza.
-- [ ] REL-UX02-T04 — Pubblicare come latest stabile e verificare API e asset anonimi.
+  riscaricati dalla bozza. *(tag annotato su `d8ba9a2`; CI su main verde; firma
+  v2 e digest verificati)*
+- [x] REL-UX02-T04 — Pubblicare come latest stabile e verificare API e asset anonimi.
+  *(HTTP 200, stessi digest e certificato; i collaudi #16/#17/#19/#20 restano aperti)*

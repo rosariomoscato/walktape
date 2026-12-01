@@ -1,8 +1,10 @@
 # WalkTape — note di rilascio
 
-## v0.2.2 (in preparazione)
+## v0.2.2
 
-Android 8.0 o successivo, `com.walktape.app`, versionCode 6. Room 13.
+APK universale per Android 8.0 o successivo, `com.walktape.app`, versionCode 6,
+Room 13. [Release e checksum](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.2) ·
+[Sorgente e firma](RELEASING.md#artefatto-v022).
 
 - **Ricerca · Tutti** — Risultati raggruppati per tipo e chip per esplorare
   tutti i risultati di un tipo. La ricerca locale ignora maiuscole e accenti (#17).
@@ -16,6 +18,8 @@ Il candidato debug ha ricevuto un riscontro generale positivo su ricerca,
 collegamenti e mini-player. Il caso degli album omonimi è stato verificato
 con SQLite su host; la libreria dell'utente non permetteva quella prova.
 Restano da eseguire le suite strumentate e da verificare TalkBack e layout.
+Il nuovo APK release è stato verificato per firma, manifest e checksum;
+il collaudo utente riguardava il candidato debug.
 
 ## v0.2.1
 

@@ -1,5 +1,29 @@
 # WalkTape — firma e pubblicazione APK
 
+## Artefatto v0.2.2
+
+| Campo | Valore |
+| --- | --- |
+| Tag / commit integrato | `v0.2.2` / `d8ba9a2bb47b85939acd355edd02729eac7c1f7a` |
+| Sorgente di build | `443214b0b6513c74920164e0628dfafba84aafdc` |
+| Package / versione / code | `com.walktape.app` / `0.2.2` / `6` |
+| Asset / dimensione | `walktape-universal-0.2.2.apk` / 20.031.714 byte |
+| Tipo / Android minimo e target | release non debuggable / API 26 e 36 |
+| ABI | arm64-v8a, armeabi-v7a, x86, x86_64 |
+| SHA-256 APK | `799002806d8b33d6bcaadf1f0c5a3268eec67266af540b95711085e0e76a63a2` |
+| SHA-256 certificato | `60e9a71f990819c44b2a07a6fc9254925a0d87414c36495f85feb9ffde7b178c` |
+
+Il commit di build differisce dal tag solo per documentazione. L'albero del
+tag coincide con quello della PR #25 verificata in CI; [Android debug su main](https://github.com/rosariomoscato/walktape/actions/runs/46665149501)
+è riuscito prima della pubblicazione. AGP riporta `NO_VALID_GIT_FOUND`.
+L'APK è stato allineato e firmato offline con la chiave debug locale già
+approvata; il certificato coincide con v0.2.1. Nessuna ricompilazione dopo il merge.
+
+[Release v0.2.2](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.2)
+stabile latest dal 2026-12-01 14:22:50 UTC. APK e `SHA256SUMS.txt` riscaricati
+dalla bozza e poi senza autenticazione: digest e firma v2 coincidenti. API
+latest, pagina e due asset pubblici hanno risposto HTTP 200.
+
 ## Artefatto v0.2.1
 
 | Campo | Valore |
@@ -163,7 +187,7 @@ il pacchetto creare una nuova versione.
 
 ## Versioni successive
 
-Incrementare **sia versionName sia versionCode** oltre 0.2.1/code 5 e mantenere il
+Incrementare **sia versionName sia versionCode** oltre quelli della release stabile e mantenere il
 certificato delle release esistenti, come descritto in [UPDATES.md](UPDATES.md).
 Un nuovo nome versione con code non crescente verrebbe comunque rifiutato dal verifier.
 
