@@ -2855,3 +2855,25 @@ Task: UX02-T03 ([#20](https://github.com/rosariomoscato/walktape/issues/20)).
   con un solo gesto, visibilità, TalkBack e layout a 360 dp/font 200% e con rail;
   acquisire schermate IT/EN. Nessun dispositivo, AVD o server personale
   utilizzato in questo incremento.
+
+## 2026-12-01 — REL-UX02: preparazione v0.2.2
+
+- `origin/main` e il debug privato provato dall'utente (0.2.1/code 5) coincidono
+  alla base `acab8d86189f70f77d49cb5d507ff5ebf521b900`. Il preflight ha verificato
+  v0.2.1 come latest e l'assenza del tag remoto v0.2.2. Root originale con
+  modifiche preesistenti; lavoro nel solo worktree di sessione.
+- Alle 14:36 l'utente ha riferito «mi sembra ok ma non ho fatto test 4»:
+  riscontro generale positivo su ricerca raggruppata, collegamenti e mini-player
+  sul debug privato. Il caso #16 (album omonimi) era già verificato su SQLite
+  host e non era provabile con la sua libreria. Test strumentati compilati
+  ma non eseguiti: l'AVD isolato non ha completato il boot. TalkBack e layout
+  non attestati. #16/#17/#19/#20 restano aperte.
+- Sorgente di build `443214b0b6513c74920164e0628dfafba84aafdc`: il diff
+  applicativo è limitato a `versionName = "0.2.2"` e `versionCode = 6` in
+  `app/build.gradle.kts`. Aggiunte le note v0.2.2 e aggiornati piano e memoria.
+- Il riferimento pubblico v0.2.1, con hash APK coincidente con quello documentato,
+  conferma firma v2 e SHA-256 certificato
+  `60e9a71f990819c44b2a07a6fc9254925a0d87414c36495f85feb9ffde7b178c`.
+  La configurazione `local/signing.env` non è disponibile. Il debug provato
+  resta privato e distinto dalla nuova build; nessuna prova su dispositivo,
+  Navidrome o AVD in questa fase. Nessun tag, release o asset pubblicato.

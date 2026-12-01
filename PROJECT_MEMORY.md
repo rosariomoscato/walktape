@@ -2,7 +2,24 @@
 
 Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — UX02-T03, mini-player tappabile (#20)
+## Corrente — REL-UX02, preparazione v0.2.2
+
+- Base del debug privato e `main` al preflight:
+  `acab8d86189f70f77d49cb5d507ff5ebf521b900`. Sorgente di build
+  `443214b0b6513c74920164e0628dfafba84aafdc`: solo `0.2.2`/code 6 in Gradle.
+  v0.2.1 è ancora latest e v0.2.2 non ha un tag remoto.
+- Riscontro generale positivo dell'utente sul debug 0.2.1/code 5 per ricerca,
+  collegamenti e mini-player; il caso degli album omonimi è verificato su SQLite
+  host e non è provabile con la sua libreria. Test strumentati compilati in
+  precedenza ma non eseguiti per mancato avvio dell'AVD; TalkBack e layout da
+  verificare. #16/#17/#19/#20 restano aperte.
+- Il signing già configurato non è disponibile nel worktree: manca
+  `local/signing.env`. PR di versione in revisione; nessun APK distribuibile.
+  Prossima azione: rendere accessibile la configurazione di firma esistente e
+  verificare l'APK; pubblicazione solo dopo merge del proprietario, controllo del
+  commit integrato rispetto alla base approvata e via del PM su quel commit.
+
+## Precedente — UX02-T03, mini-player tappabile (#20)
 
 - Implementazione manuale OpenCode da `origin/main` `b333a8d` (merge #18, #21 e #23).
   Titolo/artista e freccia condividono la rotta player; la destinazione corrente

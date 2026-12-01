@@ -1,5 +1,22 @@
 # WalkTape — note di rilascio
 
+## v0.2.2 (in preparazione)
+
+Android 8.0 o successivo, `com.walktape.app`, versionCode 6. Room 13.
+
+- **Ricerca · Tutti** — Risultati raggruppati per tipo e chip per esplorare
+  tutti i risultati di un tipo. La ricerca locale ignora maiuscole e accenti (#17).
+- **Metadati** — Collegamenti alle pagine di artista e album dove il riferimento
+  è disponibile, anche dalla coda (#19).
+- **Mini-player** — Un tocco su titolo o artista apre il player (#20).
+- **Riproduci artista** — Le tracce di album con lo stesso titolo e anno
+  restano raggruppate per album (#16).
+
+Il candidato debug ha ricevuto un riscontro generale positivo su ricerca,
+collegamenti e mini-player. Il caso degli album omonimi è stato verificato
+con SQLite su host; la libreria dell'utente non permetteva quella prova.
+Restano da eseguire le suite strumentate e da verificare TalkBack e layout.
+
 ## v0.2.1
 
 APK universal `walktape-universal-0.2.1.apk`, Android 8.0 o successivo,
