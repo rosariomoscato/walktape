@@ -118,6 +118,85 @@ class BrowseInstrumentedTest {
         } finally { db.close(); root.deleteRecursively() }
     }
 
+    @Test fun phoneSearchGroupsAndPagesUnicodeMatchesInTenThousandSongs(): Unit = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, WalkTapeDatabase::class.java).build()
+        try {
+            val library = db.libraryDao()
+            fun songId(number: Int) = "s${number.toString().padStart(5, '0')}"
+            val matchingIds = (0 until 210 step 10).map(::songId)
+            library.upsertSongs((0 until 10_000).map { number ->
+                val id = songId(number)
+                fixtureSong(id).copy(
+                    title = "The Dark Side of the Moon",
+                    artist = if (id in matchingIds) "BEYONCÉ" else "Other artist",
+                )
+            })
+            library.upsertSongs(listOf(fixtureSong("other").copy(
+                profileId = 2, title = "Dark", artist = "Beyonce",
+            )))
+            library.upsertArtists(listOf(ArtistEntity(1, "ar", "Beyoncé — Dark", null, 1)))
+            library.upsertAlbums(listOf(AlbumEntity(
+                1, "a", "Dark album", "Beyonce\u0301", "ar", null, 10_000, 0, 2000, "Rock", null, false, null,
+            )))
+            library.upsertGenres(listOf(GenreEntity(1, "g", "Beyoncé Dark", 1, 1)))
+            db.browseDao().insertPlaylist(PlaylistEntity(
+                1, "p", "Beyoncé mix", "fixture", false, "dark", null, 0, 0, null, null, 1,
+            ))
+            val search = LibrarySearch(db, 1, LibraryFilter(query = "beyonce\u00a0dÁrk"))
+            val started = System.nanoTime()
+            val preview = page(search.source(null))
+            println("ux02-phone-search songs=10000 previewMillis=${(System.nanoTime() - started) / 1_000_000}")
+            assertEquals(
+                listOf("ARTIST", "ALBUM") + List(10) { "SONG" } + listOf("GENRE", "PLAYLIST"),
+                preview.map { it.kind },
+            )
+            assertEquals(matchingIds.take(10), preview.filter { it.kind == "SONG" }.map { it.id })
+            assertTrue(preview.all { it.profileId == 1L })
+            val source = search.source(BrowseKind.SONG)
+            val first = source.load(PagingSource.LoadParams.Refresh(null, 10, false)) as PagingSource.LoadResult.Page
+            val second = source.load(PagingSource.LoadParams.Append(first.nextKey!!, 10, false)) as PagingSource.LoadResult.Page
+            val last = source.load(PagingSource.LoadParams.Append(second.nextKey!!, 10, false)) as PagingSource.LoadResult.Page
+            assertEquals(matchingIds, (first.data + second.data + last.data).map { it.id })
+            assertNull(last.nextKey)
+            assertTrue(page(LibrarySearch(db, 1, LibraryFilter(query = "beyonce missing")).source(null)).isEmpty())
+            assertEquals(listOf("other"), page(LibrarySearch(db, 2, LibraryFilter(query = "dark beyonce"))
+                .source(null)).map { it.id })
+        } finally { db.close() }
+    }
+
+    @Test fun phoneSearchTreatsPunctuationLiterallyAndKeepsOfflineYearAndGenreSemantics(): Unit = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, WalkTapeDatabase::class.java).build()
+        try {
+            val literal = "Straße 100%_\\'"
+            db.libraryDao().upsertSongs(listOf(
+                fixtureSong("first").copy(title = literal),
+                fixtureSong("second", year = 2001).copy(title = literal),
+                fixtureSong("ordinary").copy(title = "Strasse 100AB"),
+            ))
+            db.libraryDao().upsertAlbums(listOf(
+                AlbumEntity(1, "a", literal, null, "ar", null, 3, 0, 2000, "Rock", null, false, null),
+            ))
+            db.libraryDao().upsertArtists(listOf(ArtistEntity(1, "ar", literal, null, 1)))
+            val browse = db.browseDao()
+            browse.replacePlaylist(
+                PlaylistEntity(1, "p", literal, null, false, null, null, 2, 0, null, null, 1),
+                listOf("first", "second").mapIndexed { index, id ->
+                    PlaylistEntryEntity(1, "p", index, id, literal, null, null, 0, 2000 + index, "Rock")
+                },
+            )
+            browse.insertLocalAudio(LocalAudioEntity(2, "second", "other-profile.wav", 10))
+            browse.insertLocalAudio(LocalAudioEntity(1, "first", "first.wav", 10))
+            val filter = LibraryFilter(query = "%_\\' STRASSE", genre = "Rock", year = 2000, offlineOnly = true)
+            val search = LibrarySearch(db, 1, filter)
+            assertEquals(listOf("ar", "first"), page(search.source(null)).map { it.id })
+            assertTrue(page(LibrarySearch(db, 1, filter.copy(genre = "Rock' OR 1=1 --")).source(null)).isEmpty())
+            assertTrue(page(LibrarySearch(db, 1, LibraryFilter(query = "' OR 1=1 --")).source(null)).isEmpty())
+            browse.insertLocalAudio(LocalAudioEntity(1, "second", "second.wav", 10))
+            browse.insertLocalAudio(LocalAudioEntity(1, "ordinary", "ordinary.wav", 10))
+            assertEquals(listOf("ar", "a", "first", "p"), page(search.source(null)).map { it.id })
+        } finally { db.close() }
+    }
+
     @Test fun realServerPlaylistsAreStoredForOfflineReading(): Unit = runBlocking {
         val env = File("/data/local/tmp/walktape-test-server.env")
         org.junit.Assume.assumeTrue("Opt-in server config required",env.exists())

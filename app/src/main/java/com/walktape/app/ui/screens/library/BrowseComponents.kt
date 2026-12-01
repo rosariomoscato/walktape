@@ -2,6 +2,7 @@ package com.walktape.app.ui.screens.library
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
@@ -13,16 +14,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
+import androidx.paging.LoadState
 import com.walktape.app.R
 import com.walktape.app.core.db.BrowseResult
 import com.walktape.app.core.db.PlaylistEntity
+import com.walktape.app.core.library.BrowseKind
+import com.walktape.app.core.library.LibraryFilter
+import com.walktape.app.core.library.searchKinds
+import com.walktape.app.ui.components.SectionHeader
 
 @Composable
-fun LibraryFilters(model: LibraryViewModel) {
-    val filter by model.filter.collectAsStateWithLifecycle()
+fun LibraryFilters(model: LibraryViewModel, filter: LibraryFilter) {
     val genres by model.genres.collectAsStateWithLifecycle()
     val years by model.years.collectAsStateWithLifecycle()
     var genreMenu by remember { mutableStateOf(false) }
@@ -99,42 +105,87 @@ fun PlaylistRow(playlist: PlaylistEntity, onOpen: () -> Unit) {
 }
 
 @Composable
-fun SearchItems(items: LazyPagingItems<Any>, profileId: Long, onAlbum: (String) -> Unit, onArtist: (String) -> Unit,
-                onGenre: (String) -> Unit, onPlaylist: (String) -> Unit, onSong: (String) -> Unit) {
+internal fun SearchItems(
+    results: LazyPagingItems<BrowseResult>,
+    input: LibraryBrowseInput,
+    onKind: (BrowseKind?) -> Unit,
+    onResult: (BrowseResult) -> Unit,
+) {
+    val searching = input.filter.query.isNotBlank()
+    val grouped = searching && input.kind == null
     LazyColumn(Modifier.fillMaxSize()) {
-        items(count = items.itemCount, key = items.itemKey(::libraryItemKey)) { index ->
-            (items[index] as? BrowseResult)?.takeIf { it.profileId == profileId }?.let { result ->
-                val label = when (result.kind) {
-                    "ALBUM" -> R.string.library_tab_albums
-                    "ARTIST" -> R.string.library_tab_artists
-                    "SONG" -> R.string.library_tab_songs
-                    "GENRE" -> R.string.library_tab_genres
-                    else -> R.string.library_tab_playlists
-                }
-                val contents: @Composable () -> Unit = {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(result.title, style = MaterialTheme.typography.titleMedium)
-                        Text(listOfNotNull(stringResource(label), result.subtitle).joinToString(" • "), style = MaterialTheme.typography.bodySmall)
+        if (searching) {
+            item(key = "search-kinds") {
+                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf(null) + searchKinds).forEach { kind ->
+                        FilterChip(
+                            selected = kind == input.kind,
+                            onClick = { onKind(kind) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("library-search-kind-${kind?.name ?: "ALL"}"),
+                            label = { Text(stringResource(kind.searchLabel())) },
+                        )
                     }
                 }
-                // UX01-T01: a song result plays now on tap, with the same "Riproduci ora" semantics
-                // as the selection; the trailing icon is only a visual hint, so TalkBack keeps
-                // announcing the row as one button with title, type and artist.
-                if (result.kind == "SONG") TextButton(onClick = { onSong(result.id) },
-                    modifier = Modifier.fillMaxWidth().testTag("library-search-song-${result.id}")) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { contents() }
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    }
-                } else TextButton(onClick = {
-                    when (result.kind) {
-                        "ALBUM" -> onAlbum(result.id)
-                        "ARTIST" -> onArtist(result.id)
-                        "GENRE" -> onGenre(result.title)
-                        "PLAYLIST" -> onPlaylist(result.id)
-                    }
-                }, modifier = Modifier.fillMaxWidth()) { contents() }
             }
+        }
+        if (grouped) {
+            val groups = results.itemSnapshotList.items.filter { it.profileId == input.profileId }.groupBy { it.kind }
+            searchKinds.forEach { kind ->
+                val rows = groups[kind.name].orEmpty()
+                if (rows.isNotEmpty()) {
+                    item(key = "search-heading-${kind.name}") {
+                        SectionHeader(stringResource(kind.searchLabel()),
+                            Modifier.testTag("library-search-heading-${kind.name}").semantics { heading() })
+                    }
+                    items(rows, key = ::libraryItemKey) { result -> SearchRow(result) { onResult(result) } }
+                }
+            }
+        } else {
+            items(count = results.itemCount, key = results.itemKey(::libraryItemKey)) { index ->
+                results[index]?.takeIf { it.profileId == input.profileId }?.let { result ->
+                    SearchRow(result) { onResult(result) }
+                }
+            }
+        }
+        val refresh = results.loadState.refresh
+        val append = results.loadState.append
+        when {
+            refresh is LoadState.Error || append is LoadState.Error -> item {
+                TextButton(onClick = results::retry) { Text(stringResource(R.string.action_retry)) }
+            }
+            searching && (refresh is LoadState.Loading || append is LoadState.Loading) -> item {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            results.itemCount == 0 && refresh is LoadState.NotLoading -> item {
+                Text(stringResource(R.string.library_no_results), Modifier.padding(16.dp))
+            }
+        }
+    }
+}
+
+private fun BrowseKind?.searchLabel(): Int = when (this) {
+    null -> R.string.library_tab_all
+    BrowseKind.ARTIST -> R.string.library_tab_artists
+    BrowseKind.ALBUM -> R.string.library_tab_albums
+    BrowseKind.SONG -> R.string.library_tab_songs
+    BrowseKind.GENRE -> R.string.library_tab_genres
+    BrowseKind.PLAYLIST -> R.string.library_tab_playlists
+}
+
+@Composable
+private fun SearchRow(result: BrowseResult, onClick: () -> Unit) {
+    val kind = BrowseKind.valueOf(result.kind)
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    TextButton(onClick = onClick, modifier = if (kind == BrowseKind.SONG) {
+        modifier.testTag("library-search-song-${result.id}")
+    } else modifier) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(result.title, style = MaterialTheme.typography.titleMedium)
+                Text(listOfNotNull(stringResource(kind.searchLabel()), result.subtitle).joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (kind == BrowseKind.SONG) Icon(Icons.Filled.PlayArrow, contentDescription = null)
         }
     }
 }

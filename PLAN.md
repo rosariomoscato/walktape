@@ -131,6 +131,10 @@ Criterio di uscita: libreria reale navigabile e ricercabile, senza caricamento i
 
 Completamento 2026-10-13 (secondo incremento): Panoramica con sezioni concordate (continua ascolto/aggiunti/ascoltati/preferiti/download/playlist, stati vuoti onesti per i servizi delle wave successive), playlist in lettura per profilo con ordine e ripetizioni preservati, ricerca unificata su tutti i tipi, filtri genere/anno/disponibilità offline su query parametrizzate, ordinamenti persistenti incl. playlist. Verifiche: 39/39 test JVM (login reale incluso), 12/12 + 4/4 + 1/1 test Android, regressione UI completa su libreria reale (tab, dettagli, ricerca, selezione, ordinamenti, playlist, filtri), fixture 10.000 brani: pagina filtrata di 80 in ~487 ms a freddo / ~205 ms in media a caldo (emulatore AOSP sotto carico). Account di test senza playlist sul server: pipeline playlist verificata con fixture locale e API reali di lista; dettaglio playlist reale da ripetere quando esisterà una playlist di prova (wave 07). Consultazione offline già verificata nel primo incremento; le liste restano locali. **Wave 04 completata.**
 
+Incremento successivo autorizzato: [#17](https://github.com/rosariomoscato/walktape/issues/17).
+
+- [ ] UX02-T01 — Ricerca raggruppata in Tutti, chip paginati e corrispondenze Unicode sull'indice locale. Implementata; collaudo Android con fixture e verifica UI/accessibilità ancora aperti.
+
 ## Wave 05 — Motore di riproduzione e coda
 
 Dipendenze: wave 04.

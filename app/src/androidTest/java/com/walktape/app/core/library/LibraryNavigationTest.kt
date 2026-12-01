@@ -132,10 +132,10 @@ class LibraryNavigationTest {
         assertTrue(searchField.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"adele")
         }))
-        awaitText("Adele")
         // UX01-T01: a song row in "Tutti" plays on tap. The keyboard, when shown, hides the rows
         // below the first results, so it is closed only if actually displayed (as above).
         dismissImeIfShown()
+        clickSearchChip("SONG")
         val songTag = awaitNode {
             it.viewIdResourceName?.contains("library-search-song-") == true && it.isVisibleToUser
         }.viewIdResourceName!!
@@ -154,7 +154,7 @@ class LibraryNavigationTest {
         println("wave04-ui: search song plays on tap")
         withContext(Dispatchers.Main) { Graph.playback.controller.value?.let { if (it.playWhenReady) it.pause() } }
         // The tap leaves the tab, the query and the selection untouched.
-        awaitText("Adele")
+        awaitText(tapped.title)
         assertTrue(find(instrumentation.uiAutomation.rootInActiveWindow) { it.text?.toString()?.startsWith("Selezionati") == true } == null)
         println("wave04-ui: offline filter and unified search")
         clickDescription("Cancella ricerca")
@@ -244,7 +244,7 @@ class LibraryNavigationTest {
                 1, 1, null, null, null, 60, 128, "wav", "audio/wav", wav.size.toLong(),
                 null, null, null, null
             )
-            val tail = song.copy(id = "ux01-t03-tail", title = "Queue tail fixture")
+            val tail = song.copy(id = "ux01-t03-tail", title = "Queue tail Beyoncé fixture")
             val library = Graph.database.libraryDao()
             val favorites = Graph.starRepository()
             try {
@@ -300,6 +300,7 @@ class LibraryNavigationTest {
                         queue[2].entryId == before[1].entryId && queue[1].mediaId == song.id &&
                         queue[1].isCurrent && state.isPlaying
                 }
+                verifySearchPlaybackAndClearing(tail)
             } finally {
                 try {
                     withContext(Dispatchers.Main) {
@@ -312,6 +313,48 @@ class LibraryNavigationTest {
             }
         }
     }
+
+    private suspend fun verifySearchPlaybackAndClearing(song: SongEntity) {
+        fun setQuery(query: String) {
+            val field = awaitNode { it.className?.toString() == "android.widget.EditText" }
+            assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, query)
+            }))
+        }
+        fun searchSong() = awaitNode {
+            it.viewIdResourceName?.endsWith("library-search-song-${song.id}") == true && it.isVisibleToUser
+        }
+
+        // Enter from the Overview with a case/accent-insensitive, reordered query.
+        setQuery("fixture beyonce")
+        dismissImeIfShown()
+        awaitNode { it.viewIdResourceName?.endsWith("library-search-heading-SONG") == true && it.isVisibleToUser }
+        val before = Graph.playback.state.value.queue
+        performOnClickable(searchSong(), AccessibilityNodeInfo.ACTION_CLICK)
+        awaitBridge("Grouped song tap must preserve the existing queue and start the chosen song") { state ->
+            val queue = state.queue
+            queue.size == before.size + 1 && queue.filterNot { it.isCurrent }.map { it.entryId } ==
+                before.map { it.entryId } && queue.any { it.isCurrent && it.mediaId == song.id } && state.isPlaying
+        }
+
+        clickSearchChip("SONG")
+        searchSong()
+        setQuery("no matching track")
+        setQuery("still no match")
+        dismissImeIfShown()
+        awaitText("Nessun risultato per questa ricerca o questi filtri.")
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        assertNull(find(root) { it.viewIdResourceName?.endsWith("library-search-song-${song.id}") == true })
+        clickDescription("Cancella ricerca")
+        searchSong()
+        assertNull(find(instrumentation.uiAutomation.rootInActiveWindow) {
+            it.viewIdResourceName?.endsWith("library-search-kind-SONG") == true
+        })
+    }
+
+    private fun clickSearchChip(kind: String) = performOnClickable(awaitNode {
+        it.viewIdResourceName?.endsWith("library-search-kind-$kind") == true && it.isVisibleToUser
+    }, AccessibilityNodeInfo.ACTION_CLICK)
 
     private suspend fun awaitBridge(message: String, condition: (PlaybackSnapshot) -> Boolean) {
         val matched = withTimeoutOrNull(30_000) { Graph.playback.state.first { condition(it) } }

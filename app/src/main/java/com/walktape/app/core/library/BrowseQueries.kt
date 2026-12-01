@@ -39,6 +39,16 @@ object BrowseQueries {
         return SimpleSQLiteQuery(sql, args.toTypedArray())
     }
 
+    /** Candidates for the phone's Unicode search. Paging offsets count candidates, not matches. */
+    internal fun searchCandidates(kind: BrowseKind, profileId: Long, filter: LibraryFilter, offset: Int): SupportSQLiteQuery {
+        val (where, args) = conditions(kind, profileId, filter, matchQuery = false)
+        val fields = searchableFields(kind).joinToString(", ") { "e.$it" }
+        return SimpleSQLiteQuery(
+            "SELECT e.id, $fields FROM ${kind.table} e WHERE $where ORDER BY e.${kind.title} COLLATE NOCASE, e.id LIMIT -1 OFFSET ?",
+            (args + offset).toTypedArray(),
+        )
+    }
+
     /** Android Auto search (W10-T01): unified search with an explicit result window. */
     fun searchWindow(profileId: Long, filter: LibraryFilter, limit: Int, offset: Int): SupportSQLiteQuery {
         require(limit > 0 && offset >= 0)
@@ -56,17 +66,26 @@ object BrowseQueries {
         return branches.joinToString(" UNION ALL ") + " ORDER BY title COLLATE NOCASE,kind,id" to args
     }
 
-    private fun conditions(kind: BrowseKind, profileId: Long, filter: LibraryFilter): Pair<String, List<Any>> {
+    // The title and optional subtitle come first, followed by any search-only fields.
+    private fun searchableFields(kind: BrowseKind): List<String> = when (kind) {
+        BrowseKind.SONG -> listOf("title", "artist", "album", "albumArtist", "displayArtist")
+        BrowseKind.ALBUM -> listOf("name", "artist")
+        BrowseKind.PLAYLIST -> listOf("name", "owner", "comment")
+        else -> listOf("name")
+    }
+
+    private fun conditions(
+        kind: BrowseKind, profileId: Long, filter: LibraryFilter, matchQuery: Boolean = true,
+    ): Pair<String, List<Any>> {
         val args = mutableListOf<Any>(profileId)
         val clauses = mutableListOf("e.profileId=?")
-        val pattern = "%${filter.query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")}%"
-        val fields = when (kind) {
-            BrowseKind.SONG -> listOf("title", "artist", "album", "albumArtist", "displayArtist")
-            BrowseKind.ALBUM -> listOf("name", "artist")
-            BrowseKind.PLAYLIST -> listOf("name", "owner", "comment")
-            else -> listOf("name")
+        if (matchQuery) {
+            val pattern = "%${filter.query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")}%"
+            clauses += searchableFields(kind).joinToString(" OR ", "(", ")") {
+                args.add(pattern)
+                "e.$it LIKE ? ESCAPE '\\'"
+            }
         }
-        clauses += fields.joinToString(" OR ", "(", ")") { args.add(pattern); "e.$it LIKE ? ESCAPE '\\'" }
         when (kind) {
             BrowseKind.SONG, BrowseKind.ALBUM -> {
                 filter.genre?.let { clauses += "e.genre=?"; args.add(it) }
