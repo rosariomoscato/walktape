@@ -13,11 +13,16 @@ Ultimo aggiornamento: 2026-12-01.
   host e non è provabile con la sua libreria. Test strumentati compilati in
   precedenza ma non eseguiti per mancato avvio dell'AVD; TalkBack e layout da
   verificare. #16/#17/#19/#20 restano aperte.
-- Il signing già configurato non è disponibile nel worktree: manca
-  `local/signing.env`. PR di versione in revisione; nessun APK distribuibile.
-  Prossima azione: rendere accessibile la configurazione di firma esistente e
-  verificare l'APK; pubblicazione solo dopo merge del proprietario, controllo del
-  commit integrato rispetto alla base approvata e via del PM su quel commit.
+- [PR #25](https://github.com/rosariomoscato/walktape/pull/25): gate locali
+  superati, 207 JVM passati, 2 opt-in saltati, lint release 0 errori/53 avvisi;
+  Android debug CI superato sul primo head. Il candidato release universale è
+  firmato offline con il certificato della v0.2.1 e verificato (v2, manifest e
+  quattro ABI). APK e `SHA256SUMS.txt` in `local/releases/v0.2.2/`;
+  SHA-256 APK `799002806d8b33d6bcaadf1f0c5a3268eec67266af540b95711085e0e76a63a2`,
+  AGP `NO_VALID_GIT_FOUND`.
+- Prossima azione: verificare la CI sull'aggiornamento documentale della PR.
+  Pubblicazione solo dopo merge del proprietario, controllo del commit
+  integrato rispetto alla base approvata e via del PM su quel commit.
 
 ## Precedente — UX02-T03, mini-player tappabile (#20)
 

@@ -2874,6 +2874,26 @@ Task: UX02-T03 ([#20](https://github.com/rosariomoscato/walktape/issues/20)).
 - Il riferimento pubblico v0.2.1, con hash APK coincidente con quello documentato,
   conferma firma v2 e SHA-256 certificato
   `60e9a71f990819c44b2a07a6fc9254925a0d87414c36495f85feb9ffde7b178c`.
-  La configurazione `local/signing.env` non è disponibile. Il debug provato
-  resta privato e distinto dalla nuova build; nessuna prova su dispositivo,
-  Navidrome o AVD in questa fase. Nessun tag, release o asset pubblicato.
+  In assenza di `local/signing.env`, è stata verificata la keystore debug
+  esistente risolta da Android: il certificato coincide con v0.2.1 e con il
+  debug privato, anch'esso con firma v2 verificata. Il debug provato resta
+  privato; nessuna prova su dispositivo, Navidrome o AVD in questa fase.
+- `testDebugUnitTest`, `assembleDebug`, `lintRelease` e `assembleRelease`
+  in un solo run Gradle: `BUILD SUCCESSFUL` in 19m01s. JVM: 207 passati, 2
+  Navidrome opt-in saltati, 0 fallimenti. Lint release: 0 errori e 53 avvisi.
+  Android debug (JVM, lint e build) verde sul primo head della PR #25
+  ([run 46659690011](https://github.com/rosariomoscato/walktape/actions/runs/46659690011)).
+- SHA-256 dell'output Gradle prima della firma:
+  `524ecbb05f7a15a414283fd0fb164bd682664b498f5f124f9008ada815a11003`.
+  Unico output release senza filtri. Allineamento `zipalign -c -P 16 4`
+  verificato prima e dopo firma offline con la chiave esistente. `apksigner`
+  conferma v2 e un solo firmatario con il certificato atteso; manifest
+  `com.walktape.app`, 0.2.2/code 6, non debuggable, API minima 26 e target 36;
+  ABI `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Il metadato AGP riporta
+  `NO_VALID_GIT_FOUND` (revision non incorporata).
+- Candidato locale `walktape-universal-0.2.2.apk` (20.031.714 byte) e
+  `SHA256SUMS.txt` verificati, in `local/releases/v0.2.2/` ignorato:
+  SHA-256 `799002806d8b33d6bcaadf1f0c5a3268eec67266af540b95711085e0e76a63a2`.
+  Nessun collaudo utente sul candidato release, nessun tag, release o asset
+  pubblicato. Dopo merge, verificare la revisione integrata e attendere il
+  via del PM su quella revisione.
