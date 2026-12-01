@@ -1,18 +1,38 @@
 # Vision
 
 WalkTape is a native Android music player (Kotlin, Jetpack Compose, Media3) for people who run their own
-Navidrome server. It streams and downloads that library to the phone and to Android Auto, wrapped in the
-look of a Sony Walkman TPS-L2. Open source (MIT), no ads, no telemetry, no account of its own: the music
-stays on the user's server. v0.2.0 is public on GitHub Releases. From here the job is to make the approved
-scope (`SPEC.md`) pleasant to use every day, and to keep it trustworthy.
+Navidrome server. It streams and downloads that library to the phone and exposes it through Android Auto.
+The phone player defaults to the Sony Walkman TPS-L2 look, with WM-2 and WM-F5 Sports also available.
+Open source (MIT), no ads, no telemetry, no account of its own: the music stays on the user's server.
+
+[v0.2.1 (versionCode 5)](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1) is the current stable
+GitHub release. The tag points to `e05be745d71b6b5625d2fc6b306e23f9e62f537c`. It ships UX01: tap a song
+row to play it in search results, genre pages, Overview favorites and listening history (when the song
+is still in the library); play or shuffle an artist's tracks or all favorite songs.
+
+UX01 acceptance is still partial. The owner confirmed the upgrade from v0.2.0 and the UX01-T03
+Overview favorites flow on the phone: tapping the title plays the song, the heart works independently,
+and existing queue entries are preserved. The accessible click action for UX01-T03 is unconfirmed;
+the other five UX01 phone flows, TalkBack and the remaining hardware checks are still open. The
+dedicated emulator did not finish booting. From here the job is to make the approved scope (`SPEC.md`)
+pleasant to use every day, and to keep it trustworthy.
 
 ## Goals
 
-- **P1 — Find and play music with few gestures.** Close the gaps verified on 2026-11-30: songs that cannot
-  be tapped in search results, genres, favorites and history; no "Play" or "Shuffle" for an artist, a genre
-  or all favorites; no queue actions from the album page; search results mixed by type, with no chips, no
-  accent or multi-word tolerance and no debounce; no links between artist, album and song; the mini-player
-  opens only from its chevron. Target: from any screen, a song by a given artist is playing within three taps.
+- **P1 — Find and play music with few gestures.** Target: from any screen, a song by a given artist is
+  playing within three taps. The next step is
+  [UX02-T01: group library search by type](https://github.com/rosariomoscato/walktape/issues/17):
+  show only nonempty groups in artist, album, song, genre and playlist order, with up to 10 results each
+  and accessible type chips for paginated results that preserve the query and filters. Match across
+  case and accents and require all query words in any order. Keep typing immediate, debounce searches
+  by about 300 ms, and discard stale results. Preserve offline search on the active profile's local
+  index, existing filters, tap-to-play without replacing the queue, and detail navigation. Verify stable
+  pagination, performance around 10,000 songs, and accessible Italian and English layouts at 200% font
+  scale on a 360 dp screen.
+- **Later library and player improvements.** Artist/album cross-links and making the mini-player easier
+  to open are separate follow-ups after grouped search. Queue actions from the album page, playing a
+  whole genre, and keeping same-title, same-year albums contiguous in
+  [artist playback (UX01-B01)](https://github.com/rosariomoscato/walktape/issues/16) also remain open.
 - **P1 — Be honest about what is verified.** Close the open checks for v0.2.x one by one with a recorded
   result: Android Auto in a real car, TalkBack, large fonts, click and haptic feedback, battery,
   Bluetooth and route changes, backup on a clean device, the in-app update flow. Never close one by assumption.
@@ -20,8 +40,9 @@ scope (`SPEC.md`) pleasant to use every day, and to keep it trustworthy.
   data, an in-app updater that refuses anything it cannot verify.
 - **P2 — Keep the code ready for agent work.** Small changes, every behaviour covered by a test, and
   `WORKLOG.md` updated with each increment.
-- **Later, owner's call — a wider audience.** Friends and family first, as in `SPEC.md`; public distribution
-  beyond that is a decision, not a task.
+- **Later, owner's call — a wider audience.** The APK is already public on GitHub Releases. Friends and
+  family remain the initial intended audience, as in `SPEC.md`; reaching a broader audience is a
+  separate owner decision.
 
 ## Target users
 
@@ -52,8 +73,8 @@ scope (`SPEC.md`) pleasant to use every day, and to keep it trustworthy.
   automatic update check off.
 - No fake data in the UI: no placeholder songs, covers or demo content; empty, error and offline states tell
   the truth.
-- The identity is fixed in `DESIGN.md`: TPS-L2 look for the player, sober Material 3 lists and forms, no
-  dynamic colours.
+- The identity is fixed in `DESIGN.md`: TPS-L2 by default, with WM-2 and WM-F5 Sports available for the
+  player, sober Material 3 lists and forms, and no dynamic colours.
 - Name the level of each verification: JVM test, emulator, real hardware. Emulator output is never reported
   as hardware verification, and every check not performed is listed.
 - Docs are part of the change: the task ID in the PR title, an appended entry in `WORKLOG.md`.
@@ -82,8 +103,15 @@ The factory must never propose:
   backup codec, redaction). Instrumented tests (`app/src/androidTest`) for what only Android can prove:
   queue persistence, profile isolation, downloads, WorkManager, audio and DSP, migrations.
 - A bug fix starts with a test that fails before the fix, or states why that is not possible.
-- Before review, all green on the branch. The repository has no CI yet, so this is local, and the output goes
-  in the PR:
+- Before review, all applicable checks must be green on the branch. The
+  [Android CI workflow](https://github.com/rosariomoscato/walktape/blob/main/.github/workflows/android-ci.yml)
+  runs in GitHub Actions for pull requests
+  targeting `main` and pushes to `main`. Its **Android debug** job runs `:app:testDebugUnitTest`,
+  `:app:lintDebug` and `:app:assembleDebug`.
+  [Run 46610512036](https://github.com/rosariomoscato/walktape/actions/runs/46610512036) passed on
+  attempt 2 on the same `d3ffc65` commit. Whether CodeDen's **Require CI** gate recognizes the GitHub
+  check remains unverified. Report GitHub checks, local verification and instrumented runs separately.
+- Record the applicable local and instrumented results in the PR:
   - `.\gradlew.bat :app:testDebugUnitTest` (0 failures; the two real-server tests skip themselves without
     `local/test-server.env`);
   - `.\gradlew.bat :app:lintDebug` (0 errors);
@@ -157,4 +185,3 @@ Topics that always need a human:
 - Permissions, privacy, HTTP traffic, the biometric lock, isolation between profiles.
 - The Android Auto browse tree and its search contract.
 - Any claim of hardware verification in docs or release notes.
-
