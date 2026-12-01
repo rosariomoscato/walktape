@@ -30,6 +30,8 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.walktape.app.Graph
 import com.walktape.app.R
+import com.walktape.app.ui.components.SongMetadataActions
+import com.walktape.app.ui.components.indexedMetadataSong
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -282,6 +284,9 @@ fun PlaylistDetailScreen(id: String, onBack: () -> Unit,
                             model.moveEntry(entry.position, (entry.position + steps))
                         },
                     )
+                    indexedMetadataSong(entry.profileId, entry.songId)?.let { song ->
+                        SongMetadataActions(song, entry.artist, entry.album, Modifier.padding(horizontal = 16.dp))
+                    }
                 }
             }
         }

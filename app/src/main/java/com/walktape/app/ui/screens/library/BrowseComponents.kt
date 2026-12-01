@@ -21,6 +21,8 @@ import androidx.paging.compose.itemKey
 import androidx.paging.LoadState
 import com.walktape.app.R
 import com.walktape.app.core.db.BrowseResult
+import com.walktape.app.ui.components.SongMetadataActions
+import com.walktape.app.ui.components.indexedMetadataSong
 import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.library.BrowseKind
 import com.walktape.app.core.library.LibraryFilter
@@ -186,6 +188,11 @@ private fun SearchRow(result: BrowseResult, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall)
             }
             if (kind == BrowseKind.SONG) Icon(Icons.Filled.PlayArrow, contentDescription = null)
+        }
+    }
+    if (kind == BrowseKind.SONG && !result.subtitle.isNullOrBlank()) {
+        indexedMetadataSong(result.profileId, result.id)?.let { song ->
+            SongMetadataActions(song, result.subtitle, null, Modifier.padding(horizontal = 16.dp))
         }
     }
 }

@@ -14,8 +14,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.walktape.app.Graph
 import com.walktape.app.R
-import com.walktape.app.core.db.SongEntity
 import com.walktape.app.core.library.LyricsRepository
+import com.walktape.app.ui.components.MetadataKind
+import com.walktape.app.ui.components.MetadataLinkButton
+import com.walktape.app.ui.components.artistIdForCredit
+import com.walktape.app.ui.components.indexedMetadataLink
 import com.walktape.app.ui.screens.library.durationLabel
 import kotlinx.coroutines.CancellationException
 
@@ -25,11 +28,12 @@ internal fun SongDetailsSheet(profileId: Long, songId: String, onDismiss: () -> 
     val playback by Graph.playback.state.collectAsStateWithLifecycle()
     val quality by Graph.playbackQuality.playbackQuality.collectAsStateWithLifecycle()
     val replayGain by Graph.replayGainInfo.collectAsStateWithLifecycle()
-    var song by remember(profileId, songId) { mutableStateOf<SongEntity?>(null) }
+    val song by remember(profileId, songId) {
+        Graph.database.libraryDao().observeSong(profileId, songId)
+    }.collectAsStateWithLifecycle(null)
     var lyrics by remember(profileId, songId) { mutableStateOf<LyricsRepository.Result?>(null) }
     var retry by remember(profileId, songId) { mutableIntStateOf(0) }
     LaunchedEffect(profileId, songId, retry) {
-        song = Graph.database.libraryDao().songsByIds(profileId, listOf(songId)).firstOrNull()
         lyrics = null
         lyrics = try {
             Graph.lyricsRepository().lyrics(profileId, songId, refresh = retry > 0)
@@ -41,10 +45,13 @@ internal fun SongDetailsSheet(profileId: Long, songId: String, onDismiss: () -> 
         val listState = rememberLazyListState()
         val available = lyrics as? LyricsRepository.Result.Available
         val lines = available?.lyrics?.lines.orEmpty()
-        val current = if (available?.lyrics?.synced == true && playback.songId == songId)
+        val current = if (available?.lyrics?.synced == true && playback.profileId == profileId && playback.songId == songId)
             lines.indexOfLast { it.startMs != null && it.startMs <= playback.positionMs } else -1
         LaunchedEffect(current) {
-            if (current >= 0) listState.animateScrollToItem(current + 2)
+            // Follow synchronized lyrics once the reader scrolls past the metadata.
+            if (current >= 0 && listState.firstVisibleItemIndex > 0 && !listState.isScrollInProgress) {
+                listState.animateScrollToItem(current + 2)
+            }
         }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 640.dp).navigationBarsPadding(),
             state = listState, contentPadding = PaddingValues(16.dp),
@@ -53,8 +60,13 @@ internal fun SongDetailsSheet(profileId: Long, songId: String, onDismiss: () -> 
                 Text(stringResource(R.string.song_details), style = MaterialTheme.typography.titleLarge)
                 song?.let { s ->
                     Text(s.title, style = MaterialTheme.typography.titleMedium)
-                    DetailValue(R.string.song_details_artist, s.displayArtist ?: s.artist)
-                    DetailValue(R.string.song_details_album, s.album)
+                    val credit = s.displayArtist ?: s.artist
+                    val artist = indexedMetadataLink(profileId, MetadataKind.ARTIST, s.artistIdForCredit(credit), credit)
+                    val album = indexedMetadataLink(profileId, MetadataKind.ALBUM, s.albumId, s.album)
+                    if (artist != null) MetadataLinkButton(artist, Modifier.heightIn(min = 56.dp))
+                    else DetailValue(R.string.song_details_artist, credit)
+                    if (album != null) MetadataLinkButton(album, Modifier.heightIn(min = 56.dp))
+                    else DetailValue(R.string.song_details_album, s.album)
                     DetailValue(R.string.song_details_year, s.year?.toString())
                     DetailValue(R.string.song_details_genre, s.genre)
                     DetailValue(R.string.song_details_format, s.suffix?.uppercase() ?: s.contentType)
@@ -62,7 +74,7 @@ internal fun SongDetailsSheet(profileId: Long, songId: String, onDismiss: () -> 
                         stringResource(R.string.song_details_bitrate_value, it)
                     })
                     DetailValue(R.string.song_details_duration, durationLabel(s.duration))
-                    if (playback.songId == songId) {
+                    if (playback.profileId == profileId && playback.songId == songId) {
                         DetailValue(R.string.quality_now_title, qualityLabel(quality?.takeIf { it.songId == songId }))
                         DetailValue(R.string.audio_replaygain, when {
                             replayGain.mode == com.walktape.app.core.settings.ReplayGainMode.OFF ->

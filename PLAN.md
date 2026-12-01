@@ -134,6 +134,7 @@ Completamento 2026-10-13 (secondo incremento): Panoramica con sezioni concordate
 Incremento successivo autorizzato: [#17](https://github.com/rosariomoscato/walktape/issues/17).
 
 - [ ] UX02-T01 — Ricerca raggruppata in Tutti, chip paginati e corrispondenze Unicode sull'indice locale. Implementata; collaudo Android con fixture e verifica UI/accessibilità ancora aperti.
+- [ ] UX02-T02 ([#19](https://github.com/rosariomoscato/walktape/issues/19)) — Collegamenti artista/album per ID nel dettaglio brano, nel dettaglio album, nella coda e nelle righe compatibili. Implementazione pronta per il collaudo Android cumulativo: navigazione/Indietro, isolamento e destinazioni rimosse, interazioni UX01, TalkBack e layout a 360 dp/font 200% in IT/EN.
 
 ## Wave 05 — Motore di riproduzione e coda
 

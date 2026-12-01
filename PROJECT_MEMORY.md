@@ -2,7 +2,22 @@
 
 Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — UX01-B01, album omonimi in «Riproduci artista» (#16)
+## Corrente — UX02-T02, collegamenti artista e album (#19)
+
+- Implementazione manuale OpenCode da `origin/main` `28488f6` (merge #18 e #21).
+  Rotte esistenti, link separati da play, selezione e preferiti; i link della coda
+  sono nel menu della riga. L'indice del profilo attivo determina le destinazioni
+  tramite ID; le compilation usano riferimenti distinti per traccia e album.
+  Crediti compositi o riferimenti non verificabili non generano link.
+- Gate debug e APK di test compilati; 207 test JVM superati, 2 opt-in saltati,
+  lint con 0 errori e 53 avvisi. Test strumentati e UI non eseguiti.
+- Prossima azione: sulla build cumulativa eseguire il caso MockWebServer di
+  `LibraryNavigationTest` su installazione pulita. Provare cambio profilo su una
+  destinazione aperta, Indietro verso dettaglio/coda/ricerca, selezione e preferiti,
+  TalkBack e layout IT/EN a 360 dp/font 200%. Issue aperta con `factory:hold`;
+  merge della PR riservato al proprietario.
+
+## Precedente — UX01-B01, album omonimi in «Riproduci artista» (#16, PR #21 unita)
 
 - Implementazione manuale su feature branch da `origin/main` `7d30c68` (PR #18
   unita). `LibraryDao.artistAlbumSongs` mantiene anno e titolo, poi ordina per
@@ -14,8 +29,8 @@ Ultimo aggiornamento: 2026-12-01.
   `ArtistAlbumSongsTest`.
 - Prossima azione per UX01-B01: sulla build cumulativa dopo gli interventi
   eseguire `ArtistAlbumSongsTest` e verificare con fixture la coda prodotta da
-  «Riproduci artista» e «Riproduci a caso». PR verso `main` lasciata aperta per
-  la verifica Android; nessun esito su dispositivo o emulatore in questo incremento.
+  «Riproduci artista» e «Riproduci a caso». La PR #21 è stata unita in `28488f6`
+  con CI verde; nessun esito su dispositivo o emulatore in quell'incremento.
 
 ## Precedente — UX02-T01, ricerca raggruppata (#17, PR #18 unita)
 

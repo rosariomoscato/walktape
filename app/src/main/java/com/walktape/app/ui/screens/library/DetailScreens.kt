@@ -46,6 +46,12 @@ import androidx.paging.compose.itemKey
 import com.walktape.app.Graph
 import com.walktape.app.R
 import com.walktape.app.core.db.SongEntity
+import com.walktape.app.ui.components.LocalOpenMetadata
+import com.walktape.app.ui.components.MetadataKind
+import com.walktape.app.ui.components.MetadataLink
+import com.walktape.app.ui.components.MetadataLinkButton
+import com.walktape.app.ui.components.SongMetadataActions
+import com.walktape.app.ui.components.indexedMetadataLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,8 +112,13 @@ fun AlbumDetailScreen(
     albumId: String,
     onBack: () -> Unit,
     libraryModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory),
+    metadataProfile: Long? = null,
 ) {
     val profile by libraryModel.activeProfile.collectAsStateWithLifecycle()
+    if (metadataProfile != null && metadataProfile != profile?.id) {
+        MetadataUnavailable(onBack)
+        return
+    }
     if (profile == null) return
     val model: DetailViewModel = viewModel(
         key = "album/$albumId/${profile!!.id}",
@@ -116,6 +127,10 @@ fun AlbumDetailScreen(
     val album by model.albumDetail.collectAsStateWithLifecycle()
     val songs by model.albumSongs.collectAsStateWithLifecycle()
     val favoriteError by libraryModel.favoriteError.collectAsStateWithLifecycle()
+    if (metadataProfile != null && album == null) {
+        MetadataUnavailable(onBack)
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -150,7 +165,12 @@ fun AlbumDetailScreen(
                         CoverArt(libraryModel, album?.coverArt, 96.dp)
                         Column(Modifier.weight(1f)) {
                             Text(album?.name ?: "", style = MaterialTheme.typography.titleLarge)
-                            Text(album?.artist ?: "", style = MaterialTheme.typography.titleMedium)
+                            album?.let { current ->
+                                val artist = indexedMetadataLink(current.profileId, MetadataKind.ARTIST,
+                                    current.artistId, current.artist)
+                                if (artist != null) MetadataLinkButton(artist)
+                                else Text(current.artist.orEmpty(), style = MaterialTheme.typography.titleMedium)
+                            }
                             Text(
                                 listOfNotNull(
                                     album?.year?.toString(),
@@ -188,6 +208,8 @@ fun AlbumDetailScreen(
             itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
                 SongDetailRow(song, discs.size > 1,
                     onToggleFavorite = { libraryModel.toggleSongFavorite(song) }) { Graph.playback.playQueue(songs, index) }
+                SongMetadataActions(song, song.displayArtist ?: song.artist, null,
+                    Modifier.padding(horizontal = 16.dp))
             }
         }
     }
@@ -247,8 +269,13 @@ fun ArtistDetailScreen(
     onBack: () -> Unit,
     onOpenAlbum: (String) -> Unit,
     libraryModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory),
+    metadataProfile: Long? = null,
 ) {
     val profile by libraryModel.activeProfile.collectAsStateWithLifecycle()
+    if (metadataProfile != null && metadataProfile != profile?.id) {
+        MetadataUnavailable(onBack)
+        return
+    }
     if (profile == null) return
     val model: DetailViewModel = viewModel(
         key = "artist/$artistId/${profile!!.id}",
@@ -259,6 +286,11 @@ fun ArtistDetailScreen(
     val hasSongs by model.artistHasSongs.collectAsStateWithLifecycle()
     val playBusy by model.playBusy.collectAsStateWithLifecycle()
     val playUnavailable by model.playUnavailable.collectAsStateWithLifecycle()
+    val openMetadata = LocalOpenMetadata.current
+    if (metadataProfile != null && artist == null) {
+        MetadataUnavailable(onBack)
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -309,9 +341,28 @@ fun ArtistDetailScreen(
                     }
                 }
             }
-            items(albums, key = { it.id }) { album -> AlbumRow(album) { onOpenAlbum(album.id) } }
+            items(albums, key = { it.id }) { album ->
+                AlbumRow(album) {
+                    if (metadataProfile != null && openMetadata != null) {
+                        openMetadata(MetadataLink(album.profileId, MetadataKind.ALBUM, album.id, album.name))
+                    } else onOpenAlbum(album.id)
+                }
+            }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MetadataUnavailable(onBack: () -> Unit) {
+    TopAppBar(
+        title = { Text(stringResource(R.string.metadata_unavailable)) },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

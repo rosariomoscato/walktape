@@ -117,6 +117,7 @@ private fun PlayerContent(onBack: () -> Unit) {
     val profiles by Graph.profiles.profiles.collectAsStateWithLifecycle(emptyList())
     val profileId = profiles.firstOrNull { it.isActive }?.id
     var queueOpen by rememberSaveable { mutableStateOf(false) }
+    val queueListState = androidx.compose.foundation.lazy.rememberLazyListState()
     var coverOpen by remember { mutableStateOf(false) }
 
     // Long-press scrub: a cumulative target anchored to the item key captured at hold start.
@@ -184,7 +185,7 @@ private fun PlayerContent(onBack: () -> Unit) {
         }
     }
     val openCoverArtId = state.coverArtId
-    if (queueOpen && !state.queue.isEmpty()) QueueSheet(onDismiss = { queueOpen = false })
+    if (queueOpen && state.queue.isNotEmpty()) QueueSheet(queueListState, onDismiss = { queueOpen = false })
     LaunchedEffect(state.hasMedia) { if (!state.hasMedia) queueOpen = false }
     if (coverOpen && openCoverArtId != null) {
         CoverDialog(coverArtId = openCoverArtId, profileId = profileId, onDismiss = { coverOpen = false })
@@ -442,13 +443,17 @@ private fun scrubTickAnchorless(delta: Long) {
 
 @Composable
 private fun PlayerSections(state: PlaybackSnapshot) {
-    var detailsOpen by remember { mutableStateOf(false) }
+    var detailsSongId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailsProfileId by rememberSaveable { mutableStateOf<Long?>(null) }
     val profiles by Graph.profiles.profiles.collectAsStateWithLifecycle(emptyList())
     val profileId = profiles.firstOrNull { it.isActive }?.id
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.hasMedia) {
             NowPlayingText(state)
-            androidx.compose.material3.TextButton(onClick = { detailsOpen = true }, enabled = state.songId != null && profileId == state.profileId) {
+            androidx.compose.material3.TextButton(onClick = {
+                detailsProfileId = profileId
+                detailsSongId = state.songId
+            }, enabled = state.songId != null && profileId != null && profileId == state.profileId) {
                 Text(stringResource(R.string.song_details))
             }
             SeekControl(state)
@@ -458,9 +463,10 @@ private fun PlayerSections(state: PlaybackSnapshot) {
             if (state.ended) SuggestionSection()
         }
     }
-    if (detailsOpen && profileId != null && profileId == state.profileId && state.songId != null) {
-        key(profileId, state.songId) {
-            SongDetailsSheet(profileId, state.songId) { detailsOpen = false }
+    val songId = detailsSongId
+    if (songId != null && profileId != null && profileId == detailsProfileId) {
+        key(profileId, songId) {
+            SongDetailsSheet(profileId, songId) { detailsSongId = null }
         }
     }
 }

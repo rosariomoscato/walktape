@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
@@ -64,19 +66,23 @@ import java.util.Locale
  */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun QueueSheet(onDismiss: () -> Unit) {
-    val state by Graph.playback.state.collectAsStateWithLifecycle()
+fun QueueSheet(listState: LazyListState = rememberLazyListState(), onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        QueueListContent(Modifier.padding(horizontal = 16.dp).navigationBarsPadding(), maxListHeight = 420.dp)
+        QueueListContent(Modifier.padding(horizontal = 16.dp).navigationBarsPadding(),
+            maxListHeight = 420.dp, listState = listState)
     }
 }
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-internal fun QueueListContent(modifier: Modifier = Modifier, maxListHeight: Dp? = 420.dp) {
+internal fun QueueListContent(
+    modifier: Modifier = Modifier,
+    maxListHeight: Dp? = 420.dp,
+    listState: LazyListState = rememberLazyListState(),
+) {
     val state by Graph.playback.state.collectAsStateWithLifecycle()
     var namingOpen by remember { mutableStateOf(false) }
     var savingOpen by remember { mutableStateOf(false) }
@@ -123,13 +129,14 @@ internal fun QueueListContent(modifier: Modifier = Modifier, maxListHeight: Dp? 
         } else {
             val listModifier = if (maxListHeight != null) Modifier.fillMaxWidth().heightIn(max = maxListHeight)
             else Modifier.fillMaxWidth()
-            LazyColumn(listModifier) {
+            LazyColumn(listModifier, state = listState) {
                 itemsIndexed(state.queue, key = { index, entry ->
                     if (entry.entryId.startsWith(com.walktape.app.playback.QueueIdentity.PREFIX)) entry.entryId
                     else "pending:$index:${entry.entryId}"
                 }) { index, entry ->
                     QueueRow(
                         entry = entry,
+                        profileId = state.profileId?.takeIf { it == owner },
                         enabled = state.canEditQueue,
                         isFirst = index == 0,
                         isLast = index == state.queue.lastIndex,
@@ -227,6 +234,7 @@ private fun SaveQueueDialog(defaultName: String, onDismiss: () -> Unit, onSave: 
 @Composable
 private fun QueueRow(
     entry: PlaybackQueueEntry,
+    profileId: Long?,
     enabled: Boolean,
     isFirst: Boolean,
     isLast: Boolean,
@@ -235,7 +243,12 @@ private fun QueueRow(
     /** Move by a relative number of positions. */
     onMove: (Int) -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember(profileId) { mutableStateOf(false) }
+    val openMetadata = LocalOpenMetadata.current
+    val song = profileId?.let { indexedMetadataSong(it, entry.mediaId) }
+    val credit = song?.let { it.displayArtist ?: it.artist }
+    val artist = song?.let { indexedMetadataLink(it.profileId, MetadataKind.ARTIST, it.artistIdForCredit(credit), credit) }
+    val album = song?.let { indexedMetadataLink(it.profileId, MetadataKind.ALBUM, it.albumId, it.album) }
     val move by rememberUpdatedState(onMove)
     val moveUpLabel = stringResource(R.string.queue_move_up)
     val moveDownLabel = stringResource(R.string.queue_move_down)
@@ -261,15 +274,24 @@ private fun QueueRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box {
-            IconButton(onClick = { menuOpen = true }, enabled = enabled, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = { menuOpen = true }, enabled = enabled || artist != null || album != null,
+                modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.MoreVert, stringResource(R.string.queue_row_actions))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(text = { Text(moveUpLabel) }, enabled = !isFirst,
+                listOfNotNull(artist, album).forEach { link ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(link.kind.actionLabel, link.label)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        onClick = { menuOpen = false; openMetadata?.invoke(link) },
+                    )
+                }
+                DropdownMenuItem(text = { Text(moveUpLabel) }, enabled = enabled && !isFirst,
                     onClick = { menuOpen = false; move(-1) })
-                DropdownMenuItem(text = { Text(moveDownLabel) }, enabled = !isLast,
+                DropdownMenuItem(text = { Text(moveDownLabel) }, enabled = enabled && !isLast,
                     onClick = { menuOpen = false; move(1) })
-                DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menuOpen = false; onRemove() })
+                DropdownMenuItem(text = { Text(removeLabel) }, enabled = enabled,
+                    onClick = { menuOpen = false; onRemove() })
             }
         }
         Column(Modifier.weight(1f)) {
@@ -283,6 +305,10 @@ private fun QueueRow(
                 Text(entry.artist, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            entry.album?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         entry.durationMs?.let { Text(timeLabel(it), style = MaterialTheme.typography.bodySmall,

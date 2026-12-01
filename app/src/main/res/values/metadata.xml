@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="metadata_open_artist">Apri artista: %1$s</string>
+    <string name="metadata_open_album">Apri album: %1$s</string>
+    <string name="metadata_unavailable">Pagina non disponibile</string>
+</resources>

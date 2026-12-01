@@ -64,6 +64,7 @@ import com.walktape.app.core.db.GenreEntity
 import com.walktape.app.core.db.SongEntity
 import com.walktape.app.core.db.PlaylistEntity
 import com.walktape.app.core.db.BrowseResult
+import com.walktape.app.ui.components.SongMetadataActions
 import com.walktape.app.core.library.SyncProgress
 import com.walktape.app.ui.components.EmptyState
 import java.util.Locale
@@ -514,6 +515,11 @@ fun SongRow(song: SongEntity, selected: Boolean = false, selectionMode: Boolean 
         }
         Text(durationLabel(song.duration), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (!selectionMode) {
+        SongMetadataActions(
+            song, song.artist ?: song.displayArtist, song.album, Modifier.padding(horizontal = 16.dp)
+        )
     }
 }
 

@@ -21,6 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.walktape.app.R
+import com.walktape.app.ui.components.SongMetadataActions
+import com.walktape.app.ui.components.indexedMetadataSong
 import com.walktape.app.Graph
 import com.walktape.app.core.downloads.toSongEntity
 import com.walktape.app.ui.components.SectionHeader
@@ -145,6 +147,11 @@ private fun DownloadedSongRow(download: com.walktape.app.core.db.DownloadEntity,
         IconButton(onClick = { com.walktape.app.Graph.playback.playQueue(listOf(song), 0) }) {
             Icon(Icons.Filled.PlayArrow,
                 contentDescription = stringResource(R.string.selection_play_now))
+        }
+    }
+    if (!song.artist.isNullOrBlank()) {
+        indexedMetadataSong(song.profileId, song.id)?.let { indexed ->
+            SongMetadataActions(indexed, song.artist, null, Modifier.padding(horizontal = 16.dp))
         }
     }
 }
