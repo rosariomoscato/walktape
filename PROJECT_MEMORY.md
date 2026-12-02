@@ -2,27 +2,33 @@
 
 Ultimo aggiornamento: 2026-12-01.
 
-## Corrente — REL-UX02, preparazione v0.2.2
+## Corrente — REL-UX02, v0.2.2 pubblicata
 
 - Base del debug privato e `main` al preflight:
   `acab8d86189f70f77d49cb5d507ff5ebf521b900`. Sorgente di build
   `443214b0b6513c74920164e0628dfafba84aafdc`: solo `0.2.2`/code 6 in Gradle.
-  v0.2.1 è ancora latest e v0.2.2 non ha un tag remoto.
+  Tag annotato `v0.2.2` sul commit integrato
+  `d8ba9a2bb47b85939acd355edd02729eac7c1f7a`; rispetto alla build cambia solo
+  la documentazione.
 - Riscontro generale positivo dell'utente sul debug 0.2.1/code 5 per ricerca,
   collegamenti e mini-player; il caso degli album omonimi è verificato su SQLite
   host e non è provabile con la sua libreria. Test strumentati compilati in
   precedenza ma non eseguiti per mancato avvio dell'AVD; TalkBack e layout da
   verificare. #16/#17/#19/#20 restano aperte.
-- [PR #25](https://github.com/rosariomoscato/walktape/pull/25): gate locali
-  superati, 207 JVM passati, 2 opt-in saltati, lint release 0 errori/53 avvisi;
-  Android debug CI superato sul primo head. Il candidato release universale è
+- [PR #25](https://github.com/rosariomoscato/walktape/pull/25) unita dal
+  proprietario. Gate locali superati, 207 JVM passati, 2 opt-in saltati,
+  lint release 0 errori/53 avvisi; Android debug verde su PR e main.
+  Il pacchetto release universale è
   firmato offline con il certificato della v0.2.1 e verificato (v2, manifest e
   quattro ABI). APK e `SHA256SUMS.txt` in `local/releases/v0.2.2/`;
   SHA-256 APK `799002806d8b33d6bcaadf1f0c5a3268eec67266af540b95711085e0e76a63a2`,
   AGP `NO_VALID_GIT_FOUND`.
-- Prossima azione: verificare la CI sull'aggiornamento documentale della PR.
-  Pubblicazione solo dopo merge del proprietario, controllo del commit
-  integrato rispetto alla base approvata e via del PM su quel commit.
+- [Release stabile latest](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.2)
+  pubblicata il 2026-12-01 alle 14:22:50 UTC dopo via del PM. Riscaricati APK e
+  checksum dalla bozza e dal pubblico: firma v2 e digest coincidenti;
+  API latest, pagina e asset anonimi HTTP 200. Prossimo collaudo: suite
+  strumentate su un ambiente stabile, TalkBack e layout; verifica installazione
+  e updater sul nuovo binario quando disponibile un dispositivo di prova.
 
 ## Precedente — UX02-T03, mini-player tappabile (#20)
 

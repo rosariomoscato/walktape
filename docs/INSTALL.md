@@ -4,12 +4,12 @@ Come installare WalkTape e collegarlo al proprio server Navidrome.
 
 ## 1. Installare l'APK
 
-La versione pubblica **[v0.2.1](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.1)**
-(`versionCode 5`) è un APK universal firmato per Android 8.0 o successivo.
+La versione pubblica **[v0.2.2](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.2)**
+(`versionCode 6`) è un APK universal firmato per Android 8.0 o successivo.
 
-1. Scarica [walktape-universal-0.2.1.apk](https://github.com/rosariomoscato/walktape/releases/download/v0.2.1/walktape-universal-0.2.1.apk).
+1. Scarica [walktape-universal-0.2.2.apk](https://github.com/rosariomoscato/walktape/releases/download/v0.2.2/walktape-universal-0.2.2.apk).
    L'hash per verificarne l'integrità è in
-   [SHA256SUMS.txt](https://github.com/rosariomoscato/walktape/releases/download/v0.2.1/SHA256SUMS.txt).
+    [SHA256SUMS.txt](https://github.com/rosariomoscato/walktape/releases/download/v0.2.2/SHA256SUMS.txt).
 2. Aprilo sul telefono ("Scarica" completata → tocca il file, o da File manager).
 3. Android può chiedere il permesso di installare app sconosciute per il browser o
    gestore file che apre l'APK. Per gli aggiornamenti avviati dentro WalkTape, invece,
@@ -22,7 +22,7 @@ disinstallazione: i dati dell'app andrebbero persi, la musica sul server no.
 
 ### Da una versione ufficiale precedente
 
-La v0.2.1 mantiene la firma delle release precedenti e incrementa versionName e
+La v0.2.2 mantiene la firma delle release precedenti e incrementa versionName e
 versionCode. Usa Impostazioni → **Aggiornamenti app** → Controlla aggiornamenti,
 oppure installa manualmente l'APK sopra la versione attuale.
 

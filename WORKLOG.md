@@ -2897,3 +2897,23 @@ Task: UX02-T03 ([#20](https://github.com/rosariomoscato/walktape/issues/20)).
   Nessun collaudo utente sul candidato release, nessun tag, release o asset
   pubblicato. Dopo merge, verificare la revisione integrata e attendere il
   via del PM su quella revisione.
+
+## 2026-12-01 — REL-UX02: pubblicazione v0.2.2
+
+- PR #25 unita dal proprietario alle 14:14:37 UTC. Il commit integrato
+  `d8ba9a2bb47b85939acd355edd02729eac7c1f7a` è figlio della base `acab8d8`
+  e ha lo stesso albero `d36ecba48630c6f9a54bd72c70ffcb32f298ac6d` del head
+  `541fdb8` verificato. Il diff dal sorgente di build `443214b` è solo
+  documentale. [CI Android debug su main](https://github.com/rosariomoscato/walktape/actions/runs/46665149501)
+  verde al primo tentativo. Dopo il via del PM, tag annotato sul commit
+  integrato; riutilizzato lo stesso APK firmato già verificato.
+- La bozza conteneva un solo APK universale e `SHA256SUMS.txt`. Entrambi
+  riscaricati prima di pubblicare: digest, checksum e certificato v2
+  coincidenti. [Release v0.2.2](https://github.com/rosariomoscato/walktape/releases/tag/v0.2.2)
+  pubblicata come latest stabile alle 14:22:50 UTC.
+- API latest, pagina e download dei due asset anonimi HTTP 200; SHA-256
+  APK `799002806d8b33d6bcaadf1f0c5a3268eec67266af540b95711085e0e76a63a2`,
+  i digest pubblici coincidono con i download. Firma v2 verificata di nuovo
+  sul download pubblico con il certificato della v0.2.1. Nessuna nuova prova
+  su dispositivo: regressioni strumentate, TalkBack e layout restano aperti
+  in #16/#17/#19/#20.
